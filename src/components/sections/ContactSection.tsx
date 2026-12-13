@@ -1,0 +1,130 @@
+import { useState } from 'react';
+import { Github, Linkedin, Mail, MapPin } from 'lucide-react';
+import { EditorialBand } from '@/src/components/layout/PageShell';
+import { EditorialButton } from '@/src/components/ui/EditorialPrimitives';
+import { EditorialReveal } from '@/src/components/motion/MotionPrimitives';
+import { TusarMonogram } from '@/src/components/decor/EditorialMarks';
+import { PROFILE } from '@/src/data/profile';
+
+export function ContactSection() {
+  const [portraitError, setPortraitError] = useState(false);
+
+  const mailtoHref = `mailto:${PROFILE.email}?subject=${encodeURIComponent(
+    'Project Inquiry — Portfolio'
+  )}`;
+
+  return (
+    <EditorialBand id="contact" className="py-10 sm:py-12">
+      <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-2 lg:grid-cols-12 lg:gap-6">
+        {/* LEFT COLUMN — Headline + Oversized Red Cursive "Amazing" */}
+        <EditorialReveal className="space-y-1 lg:col-span-3">
+          <p className="text-xs font-medium tracking-[0.16em] text-[var(--text-primary)] uppercase leading-relaxed">
+            Let&rsquo;s Create
+            <br />
+            Something
+          </p>
+          <p className="font-editorial-italic pt-0.5 text-5xl leading-[0.95] italic text-[var(--accent-crimson)] sm:text-[54px]">
+            Amazing
+          </p>
+        </EditorialReveal>
+
+        {/* MIDDLE COLUMN — Availability + Send Me a Message */}
+        <EditorialReveal
+          delay={0.06}
+          className="space-y-3.5 lg:col-span-3 lg:border-l lg:border-[var(--border-hairline)] lg:pl-6"
+        >
+          <h2 className="text-xs font-semibold tracking-[0.14em] text-[var(--text-primary)] uppercase leading-relaxed">
+            I&rsquo;m Currently Open
+            <br />
+            For New Projects
+          </h2>
+          <p className="max-w-[240px] text-xs leading-relaxed text-[var(--text-muted)]">
+            Let&rsquo;s build something impactful and beautiful together.
+          </p>
+          <div className="pt-1">
+            <EditorialButton
+              href={mailtoHref}
+              variant="pill"
+              trailingStar
+              className="px-4 py-2 text-[10px] tracking-[0.16em]"
+            >
+              Send Me a Message
+            </EditorialButton>
+          </div>
+        </EditorialReveal>
+
+        {/* RIGHT COLUMN — Contact Details + Small Portfolio Portrait */}
+        <EditorialReveal
+          delay={0.12}
+          className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center md:col-span-2 lg:col-span-6 lg:border-l lg:border-[var(--border-hairline)] lg:pl-6"
+        >
+          <ul className="min-w-0 flex-1 space-y-3 text-xs text-[var(--text-primary)]">
+            <li>
+              <a
+                href={mailtoHref}
+                className="group inline-flex max-w-full items-center gap-3 transition-colors duration-150 hover:text-[var(--accent-crimson-bright)]"
+              >
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] transition-colors duration-150 group-hover:border-[var(--accent-crimson)]">
+                  <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+                <span className="truncate tracking-[0.02em]">{PROFILE.email}</span>
+              </a>
+            </li>
+
+            <li>
+              <a
+                href={PROFILE.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex max-w-full items-center gap-3 transition-colors duration-150 hover:text-[var(--accent-crimson-bright)]"
+              >
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] transition-colors duration-150 group-hover:border-[var(--accent-crimson)]">
+                  <Github className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+                <span className="truncate tracking-[0.02em]">{PROFILE.githubHandle}</span>
+              </a>
+            </li>
+
+            <li>
+              <a
+                href={PROFILE.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group inline-flex max-w-full items-center gap-3 transition-colors duration-150 hover:text-[var(--accent-crimson-bright)]"
+              >
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] transition-colors duration-150 group-hover:border-[var(--accent-crimson)]">
+                  <Linkedin className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+                <span className="truncate tracking-[0.02em]">{PROFILE.linkedinHandle}</span>
+              </a>
+            </li>
+
+            <li className="inline-flex max-w-full items-center gap-3 text-[var(--text-muted)]">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--accent-crimson-bright)]">
+                <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+              <span className="truncate tracking-[0.02em]">{PROFILE.location}</span>
+            </li>
+          </ul>
+
+          {/* Smaller Portfolio Portrait Thumbnail */}
+          <div className="relative aspect-[4/5] w-36 shrink-0 overflow-hidden rounded-sm border border-[var(--border-strong)] bg-[var(--bg-canvas)] sm:w-40">
+            {!portraitError ? (
+              <img
+                src={PROFILE.portraitUrl}
+                alt={`${PROFILE.name} portrait`}
+                referrerPolicy="no-referrer"
+                onError={() => setPortraitError(true)}
+                className="h-full w-full object-cover object-top"
+              />
+            ) : (
+              <div className="flex h-full w-full items-center justify-center bg-[var(--bg-surface-elevated)]">
+                <TusarMonogram className="h-8 w-8 text-[var(--accent-crimson)]" />
+              </div>
+            )}
+          </div>
+        </EditorialReveal>
+      </div>
+    </EditorialBand>
+  );
+}

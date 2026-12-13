@@ -47,21 +47,7 @@ export const PROFILE: ProfileConfig = {
   email: 'mallicktusar2007@gmail.com',
   githubUrl: 'https://github.com/tusarmallick27',
   githubHandle: 'github.com/tusarmallick27',
-  linkedinUrl: 'https://www.linkedin.com/in/tusar-mallick-07a149430',
+  linkedinUrl: 'https://linkedin.com/in/tusar-mallick-07a149430',
   linkedinHandle: 'linkedin.com/in/tusar-mallick-07a149430',
   availabilityLabel: 'Available for Projects',
 };
-
-export interface SectionSlotMeta {
-  id: string;
-  kicker: string;
-  description: string;
-}
-
-export const FOUNDATION_SECTION_SLOTS: SectionSlotMeta[] = [
-  {
-    id: 'contact',
-    kicker: 'Contact',
-    description: 'Direct communication channels and collaboration inquiry band.',
-  },
-];
