@@ -94,7 +94,7 @@ export function ProcessAndToolsSection() {
                   {category.items.map((tool) => (
                     <div
                       key={tool.name}
-                      className="group flex items-center gap-3 rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)]/75 px-3.5 py-2.5 transition-colors duration-150 hover:border-[var(--accent-crimson)] hover:bg-[var(--bg-surface-elevated)]"
+                      className="group flex items-center gap-3 rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)]/80 dark:bg-[linear-gradient(145deg,rgba(38,8,15,0.48)_0%,rgba(14,5,8,0.92)_100%)] px-3.5 py-2.5 transition-all duration-150 hover:border-[var(--accent-crimson)] hover:shadow-[0_8px_22px_rgba(165,42,69,0.12)]"
                     >
                       <TechIcon name={tool.icon} />
                       <span className="truncate text-xs font-medium tracking-[0.04em] text-[var(--text-primary)] transition-colors duration-150 group-hover:text-[var(--text-primary)] sm:text-[13px]">

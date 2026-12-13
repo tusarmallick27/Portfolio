@@ -16,7 +16,7 @@ export function ContactSection() {
   return (
     <EditorialBand
       id="contact"
-      className="bg-[radial-gradient(ellipse_55%_85%_at_12%_55%,rgba(148,22,48,0.14),transparent_70%)] py-10 sm:py-12"
+      className="bg-[radial-gradient(ellipse_58%_88%_at_12%_55%,rgba(165,42,69,0.18),rgba(38,8,15,0.22)_46%,transparent_74%)] py-10 sm:py-12"
     >
       <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-2 lg:grid-cols-12 lg:gap-6">
         {/* LEFT COLUMN — Headline + Oversized Red Cursive "Amazing" */}
@@ -111,7 +111,7 @@ export function ContactSection() {
           </ul>
 
           {/* Smaller Portfolio Portrait Thumbnail */}
-          <div className="relative aspect-[4/5] w-36 shrink-0 overflow-hidden rounded-sm border border-[var(--border-strong)] bg-[var(--bg-canvas)] sm:w-40">
+          <div className="relative aspect-[4/5] w-36 shrink-0 overflow-hidden rounded-sm border border-[var(--border-strong)] bg-[var(--bg-canvas)] shadow-[0_18px_40px_rgba(0,0,0,0.45)] dark:shadow-[0_20px_46px_rgba(0,0,0,0.82),0_0_24px_rgba(165,42,69,0.15)] sm:w-40">
             {!portraitError ? (
               <img
                 src={PROFILE.portraitUrl}

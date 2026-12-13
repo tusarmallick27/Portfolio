@@ -13,7 +13,7 @@ export function PageShell({ children }: PageShellProps) {
 
       <div className="relative z-10 flex min-h-screen flex-col">
         <Navbar />
-        <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-2 pb-12 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-2 pb-14 sm:px-6 lg:px-8">
           {children}
         </main>
       </div>
@@ -29,7 +29,7 @@ interface EditorialFrameProps {
 export function EditorialFrame({ children, className = '' }: EditorialFrameProps) {
   return (
     <div
-      className={`overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-surface)]/85 transition-colors duration-200 ${className}`}
+      className={`overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-surface)]/90 shadow-[0_24px_70px_rgba(0,0,0,0.12)] transition-colors duration-200 dark:luxury-burgundy-panel dark:shadow-[0_36px_96px_rgba(0,0,0,0.88),0_0_90px_rgba(165,42,69,0.1),inset_0_1px_0_rgba(232,209,188,0.06)] ${className}`}
     >
       {children}
     </div>

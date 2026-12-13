@@ -28,17 +28,18 @@
 .dark {
   color-scheme: dark;
   --bg-canvas: #080505;
-  --bg-surface: #100608;
-  --bg-surface-elevated: #18080c;
-  --bg-header: rgba(8, 5, 5, 0.84);
-  --text-primary: #e9d3c0;
-  --text-muted: #bda392;
-  --text-subtle: #8f7567;
-  --accent-crimson: #a52d45;
-  --accent-crimson-bright: #c43b57;
-  --border-hairline: #3b141d;
-  --border-strong: #5d202e;
-  --glow-burgundy: rgba(148, 22, 48, 0.38);
+  --bg-surface: #140509;
+  --bg-surface-burgundy: #26080f;
+  --bg-surface-elevated: #1e070d;
+  --bg-header: rgba(8, 5, 5, 0.86);
+  --text-primary: #e8d1bc;
+  --text-muted: #c2a793;
+  --text-subtle: #8f7465;
+  --accent-crimson: #a52a45;
+  --accent-crimson-bright: #c63b59;
+  --border-hairline: #3e131e;
+  --border-strong: #632030;
+  --glow-burgundy: rgba(165, 42, 69, 0.34);
 }
 
 @layer base {
@@ -68,7 +69,7 @@
   }
 
   ::selection {
-    background-color: rgba(165, 45, 69, 0.42);
+    background-color: rgba(165, 42, 69, 0.45);
     color: var(--text-primary);
   }
 
@@ -109,14 +110,27 @@
     background: radial-gradient(
       ellipse 68% 58% at 50% 44%,
       var(--glow-burgundy) 0%,
-      rgba(54, 13, 22, 0.12) 48%,
+      rgba(38, 8, 15, 0.45) 45%,
       transparent 78%
     );
   }
 
   .editorial-card-surface {
-    background: var(--bg-surface);
+    background: linear-gradient(
+      165deg,
+      var(--bg-surface-elevated) 0%,
+      var(--bg-surface) 100%
+    );
     border: 1px solid var(--border-hairline);
+  }
+
+  .luxury-burgundy-panel {
+    background: linear-gradient(
+      165deg,
+      rgba(38, 8, 15, 0.52) 0%,
+      rgba(16, 5, 8, 0.92) 58%,
+      rgba(8, 5, 5, 0.96) 100%
+    );
   }
 
   /* Seamless radial studio feather for the overlapping hero portrait in dark mode */

@@ -73,7 +73,7 @@ export function AboutSection() {
         {/* Right: Structured Interests Index */}
         <EditorialReveal
           delay={0.08}
-          className="border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)]/70 p-6 lg:col-span-5"
+          className="border border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)]/75 dark:bg-[linear-gradient(160deg,rgba(38,8,15,0.48)_0%,rgba(12,4,6,0.94)_100%)] p-6 shadow-[inset_0_1px_0_rgba(232,209,188,0.04)] lg:col-span-5"
         >
           <p className="text-[10px] font-semibold tracking-[0.18em] text-[var(--accent-crimson-bright)] uppercase">
             Areas of Interest

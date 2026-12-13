@@ -13,7 +13,7 @@ export function ProjectCard({ project, onInspect }: ProjectCardProps) {
   const hasPreviewImage = Boolean(project.previewImage) && !imgError;
 
   return (
-    <article className="group flex h-full flex-col justify-between border border-[var(--border-hairline)] bg-[var(--bg-surface)]/85 p-5 transition-colors duration-200 hover:border-[var(--accent-crimson)] hover:bg-[var(--bg-surface-elevated)]/90">
+    <article className="group flex h-full flex-col justify-between border border-[var(--border-hairline)] bg-[var(--bg-surface)]/90 dark:bg-[linear-gradient(165deg,rgba(38,8,15,0.52)_0%,rgba(12,4,6,0.95)_100%)] p-5 shadow-[inset_0_1px_0_rgba(232,209,188,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-crimson)] hover:shadow-[0_18px_42px_rgba(0,0,0,0.22)] dark:hover:shadow-[0_20px_48px_rgba(0,0,0,0.72),0_0_28px_rgba(165,42,69,0.16)]">
       <div>
         {/* Card Header: Large editorial project number + Title */}
         <div className="flex items-start gap-3.5">
