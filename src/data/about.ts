@@ -59,7 +59,7 @@ export interface AchievementItem {
 
 export const ABOUT_ME: AboutProfile = {
   paragraphs: [
-    'My name is Tusar Mallick. I am a B.Tech undergraduate student pursuing Computer Science & Engineering (Core) at JIS University, Agarpara, Kolkata.',
+    'My name is Tusar Mallick. I am a B.Tech undergraduate student pursuing Computer Science & Engineering (AI & ML) at JIS University, Agarpara, Kolkata.',
     'I am interested in web development, software development, UI/UX design and emerging technologies.',
     'I enjoy experimenting with development tools, exploring new technologies and turning creative ideas into practical digital experiences.',
   ],

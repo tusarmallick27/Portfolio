@@ -36,7 +36,7 @@ export const PROFILE: ProfileConfig = {
   monogram: 'T',
   identity: 'B.Tech Undergraduate Student',
   degree: 'Bachelor of Technology',
-  department: 'Computer Science & Engineering (Core)',
+  department: 'Computer Science & Engineering (AI & ML)',
   university: 'JIS University, Agarpara, Kolkata',
   location: 'Kolkata, West Bengal, India',
   headline: 'Aspiring Software Developer | Technology Enthusiast',
