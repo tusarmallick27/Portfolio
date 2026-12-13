@@ -26,7 +26,7 @@ export function SelectedProjectsSection() {
         title="Selected Projects"
         actionLabel="View All Projects"
         onActionClick={() => openDirectory(null)}
-        className="mb-6 sm:mb-7"
+        className="mb-6 border-b border-[var(--border-hairline)] pb-4 sm:mb-7"
       />
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">

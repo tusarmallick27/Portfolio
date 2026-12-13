@@ -8,7 +8,10 @@ import { PROFILE } from '@/src/data/profile';
 export function AboutSection() {
   return (
     <EditorialBand id="about">
-      <EditorialSectionHeader title="About Me" className="mb-6 sm:mb-8" />
+      <EditorialSectionHeader
+        title="About Me"
+        className="mb-6 border-b border-[var(--border-hairline)] pb-3.5 sm:mb-7"
+      />
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:gap-10">
         {/* Left: Editorial Narrative & Academic Snapshot */}

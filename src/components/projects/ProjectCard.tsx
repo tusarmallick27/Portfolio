@@ -19,7 +19,7 @@ export function ProjectCard({ project, onInspect }: ProjectCardProps) {
         <div className="flex items-start gap-3.5">
           <span
             aria-hidden="true"
-            className="font-mono-index text-2xl leading-none font-normal tracking-tight text-[var(--text-primary)]/85 transition-colors duration-200 group-hover:text-[var(--accent-crimson-bright)] sm:text-[28px]"
+            className="font-display text-2xl leading-none font-normal tracking-tight text-[var(--text-primary)]/90 transition-colors duration-200 group-hover:text-[var(--accent-crimson-bright)] sm:text-[26px]"
           >
             {project.number}
           </span>
@@ -120,7 +120,7 @@ export function ProjectCard({ project, onInspect }: ProjectCardProps) {
             href={project.liveUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-2 rounded-sm border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] px-4 py-2 text-[10px] font-medium tracking-[0.16em] text-[var(--text-primary)] uppercase transition-colors duration-150 hover:border-[var(--accent-crimson-bright)] hover:bg-[var(--accent-crimson)] hover:text-[#F7EAE1] whitespace-nowrap shrink-0"
+            className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] px-4 py-2 text-[10px] font-medium tracking-[0.16em] text-[var(--text-primary)] uppercase transition-colors duration-150 hover:border-[var(--accent-crimson-bright)] hover:bg-[var(--accent-crimson)] hover:text-[#F7EAE1] whitespace-nowrap shrink-0"
           >
             <span>Live Demo</span>
             <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -131,7 +131,7 @@ export function ProjectCard({ project, onInspect }: ProjectCardProps) {
               href={project.githubUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-2 rounded-sm border border-[var(--border-hairline)] bg-transparent px-4 py-2 text-[10px] font-medium tracking-[0.16em] text-[var(--text-muted)] uppercase transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--text-primary)] whitespace-nowrap shrink-0"
+              className="inline-flex min-h-[38px] flex-1 items-center justify-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2 text-[10px] font-medium tracking-[0.16em] text-[var(--text-muted)] uppercase transition-colors duration-150 hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--text-primary)] whitespace-nowrap shrink-0"
             >
               <span>GitHub</span>
               <Github className="h-3 w-3 shrink-0" aria-hidden="true" />

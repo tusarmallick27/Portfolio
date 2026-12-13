@@ -14,7 +14,10 @@ export function ContactSection() {
   )}`;
 
   return (
-    <EditorialBand id="contact" className="py-10 sm:py-12">
+    <EditorialBand
+      id="contact"
+      className="bg-[radial-gradient(ellipse_55%_85%_at_12%_55%,rgba(148,22,48,0.14),transparent_70%)] py-10 sm:py-12"
+    >
       <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-2 lg:grid-cols-12 lg:gap-6">
         {/* LEFT COLUMN — Headline + Oversized Red Cursive "Amazing" */}
         <EditorialReveal className="space-y-1 lg:col-span-3">

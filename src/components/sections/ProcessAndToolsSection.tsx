@@ -13,9 +13,12 @@ export function ProcessAndToolsSection() {
       <div className="grid grid-cols-1 lg:grid-cols-12">
         {/* LEFT COLUMN — MY PROCESS */}
         <div className="border-b border-[var(--border-hairline)] p-5 sm:p-8 lg:col-span-6 lg:border-r lg:border-b-0">
-          <EditorialSectionHeader title="My Process" className="mb-6" />
+          <EditorialSectionHeader
+            title="My Process"
+            className="mb-5 border-b border-[var(--border-hairline)] pb-3.5"
+          />
 
-          <ol className="divide-y divide-[var(--border-hairline)] border-t border-b border-[var(--border-hairline)]">
+          <ol className="divide-y divide-[var(--border-hairline)] border-b border-[var(--border-hairline)]">
             {PROCESS_STEPS.map((step, index) => (
               <li key={step.number}>
                 <EditorialReveal
@@ -75,7 +78,10 @@ export function ProcessAndToolsSection() {
 
         {/* RIGHT COLUMN — TOOLS I USE */}
         <div className="p-5 sm:p-8 lg:col-span-6">
-          <EditorialSectionHeader title="Tools I Use" className="mb-6" />
+          <EditorialSectionHeader
+            title="Tools I Use"
+            className="mb-5 border-b border-[var(--border-hairline)] pb-3.5"
+          />
 
           <div className="space-y-5">
             {TOOL_CATEGORIES.map((category, catIndex) => (

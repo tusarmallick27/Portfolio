@@ -28,17 +28,17 @@
 .dark {
   color-scheme: dark;
   --bg-canvas: #080505;
-  --bg-surface: #120709;
-  --bg-surface-elevated: #1b0a0e;
-  --bg-header: rgba(8, 5, 5, 0.82);
+  --bg-surface: #100608;
+  --bg-surface-elevated: #18080c;
+  --bg-header: rgba(8, 5, 5, 0.84);
   --text-primary: #e9d3c0;
-  --text-muted: #b89e8c;
-  --text-subtle: #8a7062;
+  --text-muted: #bda392;
+  --text-subtle: #8f7567;
   --accent-crimson: #a52d45;
   --accent-crimson-bright: #c43b57;
-  --border-hairline: #36131b;
-  --border-strong: #561d2a;
-  --glow-burgundy: rgba(138, 24, 48, 0.34);
+  --border-hairline: #3b141d;
+  --border-strong: #5d202e;
+  --glow-burgundy: rgba(148, 22, 48, 0.38);
 }
 
 @layer base {
