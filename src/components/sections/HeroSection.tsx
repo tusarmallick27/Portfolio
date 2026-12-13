@@ -155,7 +155,7 @@ export function HeroSection() {
           className="font-display w-full origin-top scale-y-[1.16] text-center text-[clamp(2.55rem,14.2vw,11.5rem)] leading-[0.82] font-semibold tracking-[-0.025em] text-[var(--text-primary)] uppercase drop-shadow-[0_14px_38px_rgba(0,0,0,0.45)] select-none"
         >
           <span className="sr-only">Portfolio</span>
-          <span aria-hidden="true" className="inline-flex w-full justify-center">
+          <span aria-hidden="true" className="block w-full text-center">
             {PORTFOLIO_LETTERS.map((letter, idx) => (
               <motion.span
                 key={`${letter}-${idx}`}

@@ -88,7 +88,7 @@ export function AboutSection() {
                 <span>{interest}</span>
                 <span
                   aria-hidden="true"
-                  className="font-mono-index text-[11px] text-[var(--text-subtle)]"
+                  className="font-display text-sm text-[var(--text-subtle)]"
                 >
                   {String(idx + 1).padStart(2, '0')}
                 </span>

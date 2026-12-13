@@ -113,15 +113,21 @@ export function ContactSection() {
           {/* Smaller Portfolio Portrait Thumbnail */}
           <div className="relative aspect-[4/5] w-36 shrink-0 overflow-hidden rounded-sm border border-[var(--border-strong)] bg-[var(--bg-canvas)] shadow-[0_18px_40px_rgba(0,0,0,0.45)] dark:shadow-[0_20px_46px_rgba(0,0,0,0.82),0_0_24px_rgba(165,42,69,0.15)] sm:w-40">
             {!portraitError ? (
-              <img
-                src={PROFILE.portraitUrl}
-                alt={`${PROFILE.name} portrait`}
-                loading="lazy"
-                decoding="async"
-                referrerPolicy="no-referrer"
-                onError={() => setPortraitError(true)}
-                className="h-full w-full object-cover object-top"
-              />
+              <>
+                <img
+                  src={PROFILE.portraitUrl}
+                  alt={`${PROFILE.name} portrait`}
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  onError={() => setPortraitError(true)}
+                  className="h-full w-full object-cover object-top"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080505]/50 via-transparent to-transparent"
+                />
+              </>
             ) : (
               <div className="flex h-full w-full items-center justify-center bg-[var(--bg-surface-elevated)]">
                 <TusarMonogram className="h-8 w-8 text-[var(--accent-crimson)]" />

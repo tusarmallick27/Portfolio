@@ -1,5 +1,5 @@
 import { useRef, useState, type MouseEvent } from 'react';
-import { ArrowUpRight, ExternalLink, Github, Globe } from 'lucide-react';
+import { ArrowUpRight, ExternalLink, Github } from 'lucide-react';
 import {
   motion,
   useMotionValue,
@@ -85,36 +85,29 @@ export function ProjectCard({ project, onInspect }: ProjectCardProps) {
             </span>
 
             <div className="min-w-0 flex-1 pt-0.5">
-              <h3 className="text-xs font-semibold tracking-[0.16em] text-[var(--text-primary)] uppercase sm:text-[13px]">
-                {project.title}
-              </h3>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="truncate text-xs font-semibold tracking-[0.16em] text-[var(--text-primary)] uppercase sm:text-[13px]">
+                  {project.title}
+                </h3>
+                {onInspect && (
+                  <button
+                    type="button"
+                    onClick={() => onInspect(project)}
+                    aria-label={`Inspect ${project.title} details`}
+                    className="text-[10px] font-medium tracking-[0.14em] text-[var(--text-subtle)] uppercase transition-colors duration-150 hover:text-[var(--accent-crimson-bright)] whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    Details
+                  </button>
+                )}
+              </div>
               <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-[var(--text-muted)]">
                 {project.description}
               </p>
             </div>
           </div>
 
-          {/* Website Preview Frame with smooth hover zoom */}
+          {/* Pure Editorial Preview Window with smooth hover zoom */}
           <div className="mt-4 overflow-hidden rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-canvas)] transition-colors duration-200 group-hover:border-[var(--border-strong)]">
-            {/* Minimal editorial browser chrome bar */}
-            <div className="flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)]/90 px-3 py-1.5">
-              <div className="flex min-w-0 items-center gap-1.5 text-[10px] tracking-[0.04em] text-[var(--text-subtle)]">
-                <Globe className="h-3 w-3 shrink-0 text-[var(--accent-crimson)]" aria-hidden="true" />
-                <span className="truncate">{hostname}</span>
-              </div>
-              {onInspect && (
-                <button
-                  type="button"
-                  onClick={() => onInspect(project)}
-                  aria-label={`Inspect ${project.title} details`}
-                  className="text-[10px] font-medium tracking-[0.12em] text-[var(--text-muted)] uppercase transition-colors duration-150 hover:text-[var(--text-primary)] whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  Details
-                </button>
-              )}
-            </div>
-
-            {/* 16:10 Preview Surface */}
             <a
               href={project.liveUrl}
               target="_blank"
@@ -140,9 +133,9 @@ export function ProjectCard({ project, onInspect }: ProjectCardProps) {
                   <p className="font-display mt-1.5 text-xl tracking-[0.06em] text-[var(--text-primary)] uppercase sm:text-2xl">
                     {project.title}
                   </p>
-                  <span className="mt-2 inline-flex items-center gap-1 text-[10px] tracking-[0.12em] text-[var(--text-subtle)] uppercase">
-                    <span>Visit Live App</span>
-                    <ArrowUpRight className="h-3 w-3" aria-hidden="true" />
+                  <span className="mt-2.5 inline-flex items-center gap-1 text-[10px] tracking-[0.12em] text-[var(--text-subtle)]">
+                    <span>{hostname}</span>
+                    <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
                   </span>
                 </div>
               )}
