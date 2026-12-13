@@ -32,7 +32,7 @@ export function HeroSection() {
       >
         <h1
           id="hero-portfolio-title"
-          className="font-display w-full origin-top scale-y-[1.12] text-center text-[clamp(3.35rem,14.2vw,10.25rem)] leading-[0.86] font-semibold tracking-[-0.025em] text-[var(--text-primary)] uppercase select-none"
+          className="font-display w-full origin-top scale-y-[1.12] text-center text-[clamp(2.55rem,13vw,10.25rem)] leading-[0.86] font-semibold tracking-[-0.025em] text-[var(--text-primary)] uppercase select-none"
         >
           Portfolio
         </h1>
@@ -45,9 +45,9 @@ export function HeroSection() {
           initial={{ opacity: 0, y: 20, scale: 1.03 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 1.05, delay: 0.14, ease: EDITORIAL_EASE }}
-          className="relative z-20 -mt-5 flex justify-center sm:-mt-10 lg:order-2 lg:col-span-4 lg:-mt-40 xl:-mt-48"
+          className="relative z-20 -mt-4 flex justify-center sm:-mt-10 lg:order-2 lg:col-span-4 lg:-mt-40 xl:-mt-48"
         >
-          <div className="relative aspect-[3/4] w-[240px] sm:w-[280px] lg:w-[325px] xl:w-[345px]">
+          <div className="relative aspect-[3/4] w-[230px] sm:w-[280px] lg:w-[325px] xl:w-[345px]">
             {/* Subtle burgundy halo behind portrait */}
             <div
               aria-hidden="true"
@@ -60,6 +60,8 @@ export function HeroSection() {
                   src={PROFILE.portraitUrl}
                   alt={`${PROFILE.name} — editorial studio portrait`}
                   referrerPolicy="no-referrer"
+                  fetchPriority="high"
+                  decoding="async"
                   onError={() => setPortraitFailed(true)}
                   className="h-full w-full object-cover object-top"
                 />

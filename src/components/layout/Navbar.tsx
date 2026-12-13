@@ -7,6 +7,7 @@ import { useTheme } from '@/src/hooks/useTheme';
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeId, setActiveId] = useState<string>('home');
   const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
@@ -16,6 +17,33 @@ export function Navbar() {
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const sectionIds = NAV_ITEMS.map((item) => item.id);
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) {
+          setActiveId(visible[0].target.id);
+        }
+      },
+      {
+        rootMargin: '-25% 0px -55% 0px',
+        threshold: [0.1, 0.35, 0.6],
+      }
+    );
+
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
   }, []);
 
   useEffect(() => {
@@ -32,6 +60,7 @@ export function Navbar() {
   const handleNavClick = (href: string) => {
     setMobileOpen(false);
     const id = href.replace('#', '');
+    setActiveId(id);
     const target = document.getElementById(id);
     if (target) {
       target.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -63,21 +92,29 @@ export function Navbar() {
           </span>
         </a>
 
-        {/* Zone 2: Right-aligned navigation links */}
+        {/* Zone 2: Right-aligned navigation links with animated active/hover underline */}
         <nav aria-label="Primary navigation" className="hidden items-center gap-7 md:ml-auto md:flex">
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.id}
-              href={item.href}
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick(item.href);
-              }}
-              className="relative py-1 text-[11px] font-medium tracking-[0.18em] uppercase text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--text-primary)] whitespace-nowrap shrink-0 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-[var(--accent-crimson)] after:transition-transform after:duration-150 hover:after:scale-x-100"
-            >
-              {item.label}
-            </a>
-          ))}
+          {NAV_ITEMS.map((item) => {
+            const isActive = activeId === item.id;
+            return (
+              <a
+                key={item.id}
+                href={item.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavClick(item.href);
+                }}
+                aria-current={isActive ? 'location' : undefined}
+                className={`relative py-1 text-[11px] font-medium tracking-[0.18em] uppercase transition-colors duration-150 whitespace-nowrap shrink-0 after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:bg-[var(--accent-crimson-bright)] after:transition-transform after:duration-200 hover:text-[var(--text-primary)] hover:after:scale-x-100 ${
+                  isActive
+                    ? 'text-[var(--text-primary)] after:scale-x-100'
+                    : 'text-[var(--text-muted)] after:scale-x-0'
+                }`}
+              >
+                {item.label}
+              </a>
+            );
+          })}
         </nav>
 
         {/* Zone 3: Circular appearance toggle + mobile menu trigger */}
@@ -117,20 +154,33 @@ export function Navbar() {
           className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]/95 px-4 py-4 backdrop-blur-md md:hidden"
         >
           <ul className="flex flex-col gap-1">
-            {NAV_ITEMS.map((item) => (
-              <li key={item.id}>
-                <a
-                  href={item.href}
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleNavClick(item.href);
-                  }}
-                  className="flex min-h-[44px] items-center px-3 text-xs font-medium tracking-[0.18em] uppercase text-[var(--text-primary)] transition-colors duration-150 hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--accent-crimson-bright)]"
-                >
-                  {item.label}
-                </a>
-              </li>
-            ))}
+            {NAV_ITEMS.map((item) => {
+              const isActive = activeId === item.id;
+              return (
+                <li key={item.id}>
+                  <a
+                    href={item.href}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleNavClick(item.href);
+                    }}
+                    className={`flex min-h-[44px] items-center justify-between px-3 text-xs font-medium tracking-[0.18em] uppercase transition-colors duration-150 hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--accent-crimson-bright)] ${
+                      isActive
+                        ? 'text-[var(--accent-crimson-bright)]'
+                        : 'text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <span>{item.label}</span>
+                    {isActive && (
+                      <span
+                        aria-hidden="true"
+                        className="h-1.5 w-1.5 rounded-full bg-[var(--accent-crimson-bright)]"
+                      />
+                    )}
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </nav>
       )}

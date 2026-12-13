@@ -66,6 +66,8 @@ export function ProjectCard({ project, onInspect }: ProjectCardProps) {
               <img
                 src={project.previewImage}
                 alt={`${project.title} live website preview`}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 onError={() => setImgError(true)}
                 className="h-full w-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-105"

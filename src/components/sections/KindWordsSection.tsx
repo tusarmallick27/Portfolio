@@ -26,6 +26,8 @@ function TestimonialAvatar({
       <img
         src={avatarUrl}
         alt={name}
+        loading="lazy"
+        decoding="async"
         referrerPolicy="no-referrer"
         onError={() => setImgFailed(true)}
         className="h-10 w-10 shrink-0 rounded-full border border-[var(--border-strong)] object-cover"

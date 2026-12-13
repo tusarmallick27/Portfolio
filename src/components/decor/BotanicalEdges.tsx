@@ -18,9 +18,9 @@ export function BotanicalEdges() {
         viewBox="0 0 260 520"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        animate={{ y: [0, -10, 0] }}
+        animate={{ y: [0, -10, 0], rotate: [0, 1.2, 0] }}
         transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute top-[18%] -left-16 hidden h-[440px] w-[220px] opacity-20 dark:opacity-45 lg:block xl:left-0 xl:opacity-25 dark:xl:opacity-60"
+        className="absolute top-[16%] -left-24 h-[340px] w-[170px] opacity-15 dark:opacity-30 sm:-left-20 sm:h-[400px] sm:w-[200px] md:opacity-20 dark:md:opacity-45 xl:left-0 xl:h-[440px] xl:w-[220px] xl:opacity-25 dark:xl:opacity-60"
       >
         <defs>
           <radialGradient id="petal-left-1" cx="50%" cy="50%" r="60%">
@@ -61,9 +61,9 @@ export function BotanicalEdges() {
         viewBox="0 0 260 520"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        animate={{ y: [0, 10, 0] }}
+        animate={{ y: [0, 10, 0], rotate: [0, -1.2, 0] }}
         transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut', delay: 1.5 }}
-        className="absolute top-[20%] -right-16 hidden h-[440px] w-[220px] opacity-20 dark:opacity-45 lg:block xl:right-0 xl:opacity-25 dark:xl:opacity-60"
+        className="absolute top-[18%] -right-24 h-[340px] w-[170px] opacity-15 dark:opacity-30 sm:-right-20 sm:h-[400px] sm:w-[200px] md:opacity-20 dark:md:opacity-45 xl:right-0 xl:h-[440px] xl:w-[220px] xl:opacity-25 dark:xl:opacity-60"
       >
         <defs>
           <radialGradient id="petal-right-1" cx="50%" cy="50%" r="60%">
@@ -102,7 +102,7 @@ export function BotanicalEdges() {
         xmlns="http://www.w3.org/2000/svg"
         animate={{ y: [0, -7, 0] }}
         transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut', delay: 0.8 }}
-        className="absolute bottom-0 -left-10 hidden h-[240px] w-[200px] opacity-20 dark:opacity-35 lg:block xl:left-0 xl:opacity-25 dark:xl:opacity-50"
+        className="absolute bottom-0 -left-14 h-[190px] w-[160px] opacity-15 dark:opacity-25 md:opacity-20 dark:md:opacity-35 xl:left-0 xl:h-[240px] xl:w-[200px] xl:opacity-25 dark:xl:opacity-50"
       >
         <defs>
           <radialGradient id="petal-bottom-left" cx="45%" cy="60%" r="60%">
@@ -124,7 +124,7 @@ export function BotanicalEdges() {
         xmlns="http://www.w3.org/2000/svg"
         animate={{ y: [0, 7, 0] }}
         transition={{ duration: 13, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
-        className="absolute right-0 bottom-0 hidden h-[240px] w-[200px] opacity-20 dark:opacity-35 lg:block xl:opacity-25 dark:xl:opacity-50"
+        className="absolute right-0 bottom-0 h-[190px] w-[160px] opacity-15 dark:opacity-25 md:opacity-20 dark:md:opacity-35 xl:h-[240px] xl:w-[200px] xl:opacity-25 dark:xl:opacity-50"
       >
         <defs>
           <radialGradient id="petal-bottom-right" cx="55%" cy="60%" r="60%">

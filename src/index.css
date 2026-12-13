@@ -49,6 +49,10 @@
     scroll-behavior: smooth;
   }
 
+  section[id] {
+    scroll-margin-top: 76px;
+  }
+
   body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);

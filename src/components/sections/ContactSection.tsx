@@ -113,6 +113,8 @@ export function ContactSection() {
               <img
                 src={PROFILE.portraitUrl}
                 alt={`${PROFILE.name} portrait`}
+                loading="lazy"
+                decoding="async"
                 referrerPolicy="no-referrer"
                 onError={() => setPortraitError(true)}
                 className="h-full w-full object-cover object-top"
