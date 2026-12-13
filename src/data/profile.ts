@@ -60,16 +60,6 @@ export interface SectionSlotMeta {
 
 export const FOUNDATION_SECTION_SLOTS: SectionSlotMeta[] = [
   {
-    id: 'projects',
-    kicker: 'Selected Projects',
-    description: 'Curated engineering case studies and live builds will be placed here.',
-  },
-  {
-    id: 'about',
-    kicker: 'Process & Tools',
-    description: 'Workflow methodology, technical stack, and academic background at JIS University.',
-  },
-  {
     id: 'testimonials',
     kicker: 'Kind Words',
     description: 'Endorsements from mentors, peers, and collaborators.',

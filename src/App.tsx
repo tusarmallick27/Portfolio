@@ -12,6 +12,8 @@ import { Footer } from '@/src/components/layout/Footer';
 import { EditorialSectionHeader } from '@/src/components/ui/EditorialPrimitives';
 import { EditorialMotionProvider } from '@/src/components/motion/MotionPrimitives';
 import { HeroSection } from '@/src/components/sections/HeroSection';
+import { SelectedProjectsSection } from '@/src/components/sections/SelectedProjectsSection';
+import { ProcessAndToolsSection } from '@/src/components/sections/ProcessAndToolsSection';
 import { FOUNDATION_SECTION_SLOTS } from '@/src/data/profile';
 
 export default function App() {
@@ -22,12 +24,11 @@ export default function App() {
 
         {/* Framed Editorial Section Architecture */}
         <EditorialFrame>
-          {FOUNDATION_SECTION_SLOTS.map((slot, index) => (
-            <EditorialBand
-              key={slot.id}
-              id={slot.id}
-              className={index === 0 ? 'border-t-0' : ''}
-            >
+          <SelectedProjectsSection />
+          <ProcessAndToolsSection />
+
+          {FOUNDATION_SECTION_SLOTS.map((slot) => (
+            <EditorialBand key={slot.id} id={slot.id}>
               <EditorialSectionHeader title={slot.kicker} />
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--text-subtle)]">
                 {slot.description}
