@@ -143,12 +143,6 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Subtle divider between nav links and circular theme toggle */}
-          <span
-            aria-hidden="true"
-            className="hidden h-4 w-px bg-[var(--border-hairline)] md:block"
-          />
-
           {/* Circular dark/light appearance toggle */}
           <button
             type="button"

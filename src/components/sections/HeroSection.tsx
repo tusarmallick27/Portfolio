@@ -152,7 +152,7 @@ export function HeroSection() {
       >
         <h1
           id="hero-portfolio-title"
-          className="font-display w-full origin-top scale-y-[1.16] text-center text-[clamp(2.55rem,14.2vw,11.5rem)] leading-[0.82] font-semibold tracking-[-0.025em] text-[var(--text-primary)] uppercase drop-shadow-[0_14px_38px_rgba(0,0,0,0.45)] select-none"
+          className="font-display w-full origin-top scale-x-[0.95] scale-y-[1.2] text-center text-[clamp(2.65rem,14.6vw,11.8rem)] leading-[0.82] font-semibold tracking-[-0.03em] text-[var(--text-primary)] uppercase drop-shadow-[0_14px_38px_rgba(0,0,0,0.45)] select-none"
         >
           <span className="sr-only">Portfolio</span>
           <span aria-hidden="true" className="block w-full text-center">
@@ -190,7 +190,7 @@ export function HeroSection() {
                   perspective: 1200,
                 }
           }
-          className="relative z-20 -mt-5 flex items-end justify-center sm:-mt-10 lg:order-2 lg:col-span-4 lg:-mt-40 xl:-mt-48"
+          className="relative z-20 -mt-5 flex items-end justify-center sm:-mt-10 lg:order-2 lg:col-span-4 lg:-mt-44 xl:-mt-52"
         >
           <motion.div
             style={
@@ -204,7 +204,7 @@ export function HeroSection() {
                     transformStyle: 'preserve-3d',
                   }
             }
-            className="relative aspect-[3/4] w-[245px] shrink-0 sm:w-[300px] lg:w-[365px] xl:w-[395px]"
+            className="relative aspect-[3/4] w-[250px] shrink-0 sm:w-[310px] lg:w-[375px] xl:w-[410px]"
           >
             {/* Mid-ground Volumetric Burgundy Rim-Light Halo */}
             <motion.div
@@ -218,15 +218,15 @@ export function HeroSection() {
             />
 
             {!portraitFailed ? (
-              <div className="relative h-full w-full overflow-hidden rounded-t-[180px] border border-[var(--border-strong)] shadow-[0_24px_54px_rgba(0,0,0,0.42)] dark:rounded-none dark:border-transparent dark:shadow-[0_32px_68px_rgba(0,0,0,0.88)] dark:hero-portrait-mask">
+              <div className="relative h-full w-full overflow-hidden rounded-t-[180px] border border-transparent dark:rounded-none dark:hero-portrait-mask">
                 <img
-                  src={PROFILE.portraitUrl}
+                  src="/src/assets/images/tusar_hero_editorial_portrait_1797191167507.jpg"
                   alt={`${PROFILE.name} — editorial black-blazer studio portrait`}
                   referrerPolicy="no-referrer"
                   fetchPriority="high"
                   decoding="async"
                   onError={() => setPortraitFailed(true)}
-                  className="h-full w-full object-cover object-top"
+                  className="h-full w-full object-cover object-[50%_18%]"
                 />
 
                 {/* Foreground Studio Key & Crimson Reflection Overlay */}

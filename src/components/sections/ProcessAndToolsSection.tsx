@@ -12,68 +12,84 @@ export function ProcessAndToolsSection() {
     >
       <div className="grid grid-cols-1 lg:grid-cols-12">
         {/* LEFT COLUMN — MY PROCESS */}
-        <div className="border-b border-[var(--border-hairline)] p-5 sm:p-8 lg:col-span-6 lg:border-r lg:border-b-0">
+        <div className="flex flex-col border-b border-[var(--border-hairline)] p-5 sm:p-8 lg:col-span-6 lg:border-r lg:border-b-0">
           <EditorialSectionHeader
             title="My Process"
             className="mb-5 border-b border-[var(--border-hairline)] pb-3.5"
           />
 
-          <ol className="divide-y divide-[var(--border-hairline)] border-b border-[var(--border-hairline)]">
-            {PROCESS_STEPS.map((step, index) => (
-              <li key={step.number}>
-                <EditorialReveal
-                  delay={index * 0.05}
-                  className="group flex items-start gap-4 py-4 sm:gap-5 sm:py-5"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="font-display w-11 shrink-0 text-3xl leading-none font-normal text-[var(--text-primary)]/85 transition-colors duration-200 group-hover:text-[var(--accent-crimson-bright)] sm:w-12 sm:text-[34px]"
+          <div className="grid flex-1 grid-cols-1 items-center gap-6 md:grid-cols-12 md:gap-5">
+            <ol className="divide-y divide-[var(--border-hairline)] border-b border-[var(--border-hairline)] md:col-span-7 md:border-b-0">
+              {PROCESS_STEPS.map((step, index) => (
+                <li key={step.number}>
+                  <EditorialReveal
+                    delay={index * 0.05}
+                    className="group flex items-start gap-3.5 py-3.5 sm:gap-4 sm:py-4"
                   >
-                    {step.number}
-                  </span>
+                    <span
+                      aria-hidden="true"
+                      className="font-display w-10 shrink-0 text-[28px] leading-none font-normal text-[var(--text-primary)]/90 transition-colors duration-200 group-hover:text-[var(--accent-crimson-bright)] sm:w-11 sm:text-[32px]"
+                    >
+                      {step.number}
+                    </span>
 
-                  <div className="min-w-0 flex-1 pt-0.5">
-                    <h3 className="text-xs font-semibold tracking-[0.18em] text-[var(--text-primary)] uppercase">
-                      {step.title}
-                    </h3>
-                    <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-muted)] sm:text-[13px]">
-                      {step.description}
-                    </p>
-                  </div>
-                </EditorialReveal>
-              </li>
-            ))}
-          </ol>
+                    <div className="min-w-0 flex-1 pt-0.5">
+                      <h3 className="text-[11px] font-semibold tracking-[0.18em] text-[var(--text-primary)] uppercase sm:text-xs">
+                        {step.title}
+                      </h3>
+                      <p className="mt-1 text-xs leading-relaxed text-[var(--text-muted)]">
+                        {step.description}
+                      </p>
+                    </div>
+                  </EditorialReveal>
+                </li>
+              ))}
+            </ol>
 
-          {/* Subtle Editorial Quote & Crimson Botanical Accent */}
-          <EditorialReveal delay={0.2} className="mt-6 flex items-center gap-5 pt-2">
-            <div
-              aria-hidden="true"
-              className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[radial-gradient(circle_at_35%_35%,rgba(165,45,69,0.28),transparent_72%)]"
+            {/* Large Circular Crimson Botanical Medallion + Quote */}
+            <EditorialReveal
+              delay={0.2}
+              className="flex flex-col items-center justify-center py-2 text-center md:col-span-5"
             >
-              <svg viewBox="0 0 64 64" className="h-14 w-14 opacity-85" fill="none">
-                <path
-                  d="M32 10C38 18 46 20 50 28C42 32 38 38 32 48C26 38 22 32 14 28C18 20 26 18 32 10Z"
-                  fill="#A52D45"
-                  fillOpacity="0.65"
-                />
-                <path
-                  d="M20 18C28 20 34 26 36 36C28 38 20 34 14 26C16 22 18 20 20 18Z"
-                  fill="#6E192C"
-                  fillOpacity="0.7"
-                />
-                <path
-                  d="M44 18C36 20 30 26 28 36C36 38 44 34 50 26C48 22 46 20 44 18Z"
-                  fill="#C43B57"
-                  fillOpacity="0.45"
-                />
-              </svg>
-            </div>
+              <div
+                aria-hidden="true"
+                className="relative flex h-44 w-44 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[radial-gradient(circle_at_54%_38%,rgba(165,45,69,0.34)_0%,rgba(38,8,15,0.45)_52%,transparent_80%)] shadow-[inset_0_0_32px_rgba(165,42,69,0.16)] xl:h-48 xl:w-48"
+              >
+                <svg viewBox="0 0 120 120" className="h-32 w-32 opacity-90" fill="none">
+                  <path
+                    d="M60 18C66 32 78 36 84 48C72 54 66 64 60 78C54 64 48 54 36 48C42 36 54 32 60 18Z"
+                    fill="#B6304C"
+                    fillOpacity="0.72"
+                  />
+                  <path
+                    d="M42 34C54 38 62 48 64 62C52 64 40 58 32 46C35 40 38 36 42 34Z"
+                    fill="#7A182D"
+                    fillOpacity="0.82"
+                  />
+                  <path
+                    d="M78 34C66 38 58 48 56 62C68 64 80 58 88 46C85 40 82 36 78 34Z"
+                    fill="#D44866"
+                    fillOpacity="0.52"
+                  />
+                  <path
+                    d="M60 74C60 88 57 98 52 106"
+                    stroke="#A52A45"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M59 86C67 84 73 88 76 93C69 96 63 94 59 86Z"
+                    fill="#8D2038"
+                    fillOpacity="0.75"
+                  />
+                </svg>
+              </div>
 
-            <blockquote className="font-editorial-italic text-base italic leading-snug text-[var(--text-primary)]/90 sm:text-lg">
-              &ldquo;A thoughtful process for meaningful results.&rdquo;
-            </blockquote>
-          </EditorialReveal>
+              <blockquote className="font-editorial-italic mt-4 max-w-[180px] text-sm leading-snug italic text-[var(--text-primary)]/90 sm:text-[15px]">
+                &ldquo;A thoughtful process for meaningful results.&rdquo;
+              </blockquote>
+            </EditorialReveal>
+          </div>
         </div>
 
         {/* RIGHT COLUMN — TOOLS I USE */}

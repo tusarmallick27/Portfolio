@@ -13,9 +13,14 @@ import { getHostname, type ProjectItem } from '@/src/data/projects';
 interface ProjectCardProps {
   project: ProjectItem;
   onInspect?: (project: ProjectItem) => void;
+  variant?: 'grid' | 'standalone';
 }
 
-export function ProjectCard({ project, onInspect }: ProjectCardProps) {
+export function ProjectCard({
+  project,
+  onInspect,
+  variant = 'standalone',
+}: ProjectCardProps) {
   const [imgError, setImgError] = useState(false);
   const cardRef = useRef<HTMLElement>(null);
   const prefersReducedMotion = useReducedMotion();
@@ -29,8 +34,8 @@ export function ProjectCard({ project, onInspect }: ProjectCardProps) {
   const springX = useSpring(mouseX, { stiffness: 180, damping: 24, mass: 0.5 });
   const springY = useSpring(mouseY, { stiffness: 180, damping: 24, mass: 0.5 });
 
-  const rotateY = useTransform(springX, [-0.5, 0.5], [-3.2, 3.2]);
-  const rotateX = useTransform(springY, [-0.5, 0.5], [2.8, -2.8]);
+  const rotateY = useTransform(springX, [-0.5, 0.5], [-2.8, 2.8]);
+  const rotateX = useTransform(springY, [-0.5, 0.5], [2.4, -2.4]);
 
   const handleMouseMove = (event: MouseEvent<HTMLElement>) => {
     if (prefersReducedMotion || !cardRef.current) return;
@@ -49,6 +54,11 @@ export function ProjectCard({ project, onInspect }: ProjectCardProps) {
     mouseY.set(0);
   };
 
+  const containerBorder =
+    variant === 'grid'
+      ? 'border-0'
+      : 'border border-[var(--border-hairline)] hover:border-[var(--accent-crimson)]';
+
   return (
     <div className="h-full" style={{ perspective: 950 }}>
       <motion.article
@@ -64,9 +74,9 @@ export function ProjectCard({ project, onInspect }: ProjectCardProps) {
                 transformStyle: 'preserve-3d',
               }
         }
-        whileHover={prefersReducedMotion ? undefined : { y: -3 }}
+        whileHover={prefersReducedMotion ? undefined : { y: -2 }}
         transition={{ duration: 0.25, ease: EDITORIAL_EASE }}
-        className="group relative flex h-full flex-col justify-between overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-surface)]/90 p-5 shadow-[inset_0_1px_0_rgba(232,209,188,0.04)] transition-colors duration-200 hover:border-[var(--accent-crimson)] hover:shadow-[0_22px_48px_rgba(0,0,0,0.28)] dark:bg-[linear-gradient(165deg,rgba(38,8,15,0.52)_0%,rgba(12,4,6,0.95)_100%)] dark:hover:shadow-[0_24px_54px_rgba(0,0,0,0.78),0_0_32px_rgba(165,42,69,0.2)]"
+        className={`group relative flex h-full flex-col justify-between overflow-hidden ${containerBorder} bg-[var(--bg-surface)]/95 p-5 transition-colors duration-200 hover:bg-[var(--bg-surface-elevated)] sm:p-6 dark:bg-[linear-gradient(165deg,rgba(38,8,15,0.44)_0%,rgba(10,4,5,0.98)_100%)] dark:hover:bg-[linear-gradient(165deg,rgba(48,10,19,0.58)_0%,rgba(12,4,6,0.98)_100%)] dark:hover:shadow-[inset_0_0_40px_rgba(165,42,69,0.12)]`}
       >
         {/* Animated top border crimson luminescence on hover */}
         <span

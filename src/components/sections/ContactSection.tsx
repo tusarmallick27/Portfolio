@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { Github, Linkedin, Mail, MapPin } from 'lucide-react';
-import { EditorialBand } from '@/src/components/layout/PageShell';
 import { EditorialButton } from '@/src/components/ui/EditorialPrimitives';
 import { EditorialReveal } from '@/src/components/motion/MotionPrimitives';
 import { TusarMonogram } from '@/src/components/decor/EditorialMarks';
@@ -14,19 +13,20 @@ export function ContactSection() {
   )}`;
 
   return (
-    <EditorialBand
+    <section
       id="contact"
-      className="bg-[radial-gradient(ellipse_58%_88%_at_12%_55%,rgba(165,42,69,0.18),rgba(38,8,15,0.22)_46%,transparent_74%)] py-10 sm:py-12"
+      aria-label="Contact"
+      className="border-t border-[var(--border-hairline)] bg-[radial-gradient(ellipse_58%_88%_at_12%_55%,rgba(165,42,69,0.2),rgba(38,8,15,0.24)_46%,transparent_74%)]"
     >
-      <div className="grid grid-cols-1 items-center gap-8 md:grid-cols-2 lg:grid-cols-12 lg:gap-6">
+      <div className="grid grid-cols-1 divide-y divide-[var(--border-hairline)] lg:grid-cols-12 lg:divide-x lg:divide-y-0">
         {/* LEFT COLUMN — Headline + Oversized Red Cursive "Amazing" */}
-        <EditorialReveal className="space-y-1 lg:col-span-3">
+        <EditorialReveal className="flex flex-col justify-center p-5 sm:p-8 lg:col-span-3 lg:py-10">
           <p className="text-xs font-medium tracking-[0.16em] text-[var(--text-primary)] uppercase leading-relaxed">
             Let&rsquo;s Create
             <br />
             Something
           </p>
-          <p className="font-editorial-italic pt-0.5 text-5xl leading-[0.95] italic text-[var(--accent-crimson)] sm:text-[54px]">
+          <p className="font-editorial-italic pt-0.5 text-5xl leading-[0.95] italic text-[var(--accent-crimson)] drop-shadow-[0_2px_14px_rgba(165,42,69,0.34)] sm:text-[54px]">
             Amazing
           </p>
         </EditorialReveal>
@@ -34,7 +34,7 @@ export function ContactSection() {
         {/* MIDDLE COLUMN — Availability + Send Me a Message */}
         <EditorialReveal
           delay={0.06}
-          className="space-y-3.5 lg:col-span-3 lg:border-l lg:border-[var(--border-hairline)] lg:pl-6"
+          className="flex flex-col justify-center space-y-3.5 p-5 sm:p-8 lg:col-span-3 lg:py-10"
         >
           <h2 className="text-xs font-semibold tracking-[0.14em] text-[var(--text-primary)] uppercase leading-relaxed">
             I&rsquo;m Currently Open
@@ -59,7 +59,7 @@ export function ContactSection() {
         {/* RIGHT COLUMN — Contact Details + Small Portfolio Portrait */}
         <EditorialReveal
           delay={0.12}
-          className="flex flex-col justify-between gap-6 sm:flex-row sm:items-center md:col-span-2 lg:col-span-6 lg:border-l lg:border-[var(--border-hairline)] lg:pl-6"
+          className="flex flex-col justify-between gap-6 p-5 sm:flex-row sm:items-center sm:p-8 lg:col-span-6 lg:py-10"
         >
           <ul className="min-w-0 flex-1 space-y-3 text-xs text-[var(--text-primary)]">
             <li>
@@ -136,6 +136,6 @@ export function ContactSection() {
           </div>
         </EditorialReveal>
       </div>
-    </EditorialBand>
+    </section>
   );
 }

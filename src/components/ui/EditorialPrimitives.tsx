@@ -5,6 +5,7 @@ import { FourPointStar } from '@/src/components/decor/EditorialMarks';
 import { EDITORIAL_EASE } from '@/src/components/motion/MotionPrimitives';
 
 interface SectionHeaderProps {
+  id?: string;
   title: string;
   actionLabel?: string;
   actionHref?: string;
@@ -14,6 +15,7 @@ interface SectionHeaderProps {
 }
 
 export function EditorialSectionHeader({
+  id,
   title,
   actionLabel,
   actionHref,
@@ -30,7 +32,10 @@ export function EditorialSectionHeader({
       className={`flex flex-wrap items-center justify-between gap-4 ${className}`}
     >
       <div className="flex items-center gap-2.5">
-        <h2 className="editorial-kicker text-[13px] sm:text-sm tracking-[0.18em] text-[var(--text-primary)]">
+        <h2
+          id={id}
+          className="editorial-kicker text-[13px] sm:text-sm tracking-[0.18em] text-[var(--text-primary)]"
+        >
           {title}
         </h2>
         {showStar && (
@@ -62,7 +67,7 @@ export function EditorialSectionHeader({
           <button
             type="button"
             onClick={onActionClick}
-            className="group inline-flex items-center gap-1.5 text-[11px] font-medium tracking-[0.16em] uppercase text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--text-primary)] whitespace-nowrap shrink-0"
+            className="group inline-flex items-center gap-1.5 text-[11px] font-medium tracking-[0.16em] uppercase text-[var(--text-muted)] transition-colors duration-150 hover:text-[var(--text-primary)] whitespace-nowrap shrink-0 cursor-pointer"
           >
             <span>{actionLabel}</span>
             <ArrowRight

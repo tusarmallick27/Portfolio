@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { EditorialBand } from '@/src/components/layout/PageShell';
+import { ArrowUpRight } from 'lucide-react';
 import { EditorialSectionHeader } from '@/src/components/ui/EditorialPrimitives';
 import { EditorialReveal } from '@/src/components/motion/MotionPrimitives';
+import { FourPointStar } from '@/src/components/decor/EditorialMarks';
 import { ProjectCard } from '@/src/components/projects/ProjectCard';
 import { ProjectsDirectoryModal } from '@/src/components/projects/ProjectsDirectoryModal';
 import { SELECTED_PROJECTS, type ProjectItem } from '@/src/data/projects';
@@ -21,23 +22,63 @@ export function SelectedProjectsSection() {
   };
 
   return (
-    <EditorialBand id="projects" className="border-t-0">
-      <EditorialSectionHeader
-        title="Selected Projects"
-        actionLabel="View All Projects"
-        onActionClick={() => openDirectory(null)}
-        className="mb-6 border-b border-[var(--border-hairline)] pb-4 sm:mb-7"
-      />
+    <section id="projects" aria-labelledby="selected-projects-heading">
+      <div className="border-b border-[var(--border-hairline)] px-5 py-4 sm:px-8 sm:py-5">
+        <EditorialSectionHeader
+          id="selected-projects-heading"
+          title="Selected Projects"
+          actionLabel="View All Projects"
+          onActionClick={() => openDirectory(null)}
+        />
+      </div>
 
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+      {/* Edge-to-edge 1px hairline broadsheet matrix */}
+      <div className="grid grid-cols-1 gap-px bg-[var(--border-hairline)] md:grid-cols-2 lg:grid-cols-3">
         {SELECTED_PROJECTS.map((project, index) => (
-          <EditorialReveal key={project.id} delay={index * 0.04} className="h-full">
+          <EditorialReveal
+            key={project.id}
+            delay={index * 0.04}
+            className="h-full bg-[var(--bg-surface)] dark:bg-[#0b0406]"
+          >
             <ProjectCard
               project={project}
+              variant="grid"
               onInspect={(item) => openDirectory(item)}
             />
           </EditorialReveal>
         ))}
+
+        {/* Tablet 2-col closing cell when 7 items leave 1 column */}
+        <div className="hidden flex-col items-center justify-center bg-[var(--bg-surface)]/95 p-8 text-center dark:bg-[radial-gradient(circle_at_50%_45%,rgba(165,42,69,0.14),rgba(10,4,5,0.98)_72%)] md:flex lg:hidden">
+          <FourPointStar className="h-5 w-5 text-[var(--accent-crimson)]" />
+          <p className="mt-3 text-[10px] font-medium tracking-[0.2em] text-[var(--text-subtle)] uppercase">
+            07 Shipped Works
+          </p>
+          <button
+            type="button"
+            onClick={() => openDirectory(null)}
+            className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium tracking-[0.14em] text-[var(--text-primary)] uppercase transition-colors duration-150 hover:text-[var(--accent-crimson-bright)] cursor-pointer"
+          >
+            <span>Explore Index</span>
+            <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          </button>
+        </div>
+
+        {/* Desktop 3-col closing cell when 7 items leave 2 columns */}
+        <div className="hidden flex-col items-center justify-center bg-[var(--bg-surface)]/95 p-8 text-center dark:bg-[radial-gradient(circle_at_50%_45%,rgba(165,42,69,0.14),rgba(10,4,5,0.98)_72%)] lg:col-span-2 lg:flex">
+          <FourPointStar className="h-5 w-5 text-[var(--accent-crimson)]" />
+          <p className="font-editorial-italic mt-3 text-xl italic text-[var(--text-primary)]/90">
+            Every build crafted with structure, clarity &amp; purpose.
+          </p>
+          <button
+            type="button"
+            onClick={() => openDirectory(null)}
+            className="mt-4 inline-flex items-center gap-1.5 border-b border-[var(--border-strong)] pb-0.5 text-[11px] font-medium tracking-[0.18em] text-[var(--text-primary)] uppercase transition-colors duration-150 hover:border-[var(--accent-crimson-bright)] hover:text-[var(--accent-crimson-bright)] cursor-pointer"
+          >
+            <span>Open Complete Project Index (07)</span>
+            <ArrowUpRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+          </button>
+        </div>
       </div>
 
       <ProjectsDirectoryModal
@@ -46,6 +87,6 @@ export function SelectedProjectsSection() {
         onSelectProject={setInspectedProject}
         onClose={closeDirectory}
       />
-    </EditorialBand>
+    </section>
   );
 }
