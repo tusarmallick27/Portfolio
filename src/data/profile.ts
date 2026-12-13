@@ -60,11 +60,6 @@ export interface SectionSlotMeta {
 
 export const FOUNDATION_SECTION_SLOTS: SectionSlotMeta[] = [
   {
-    id: 'testimonials',
-    kicker: 'Kind Words',
-    description: 'Endorsements from mentors, peers, and collaborators.',
-  },
-  {
     id: 'contact',
     kicker: 'Contact',
     description: 'Direct communication channels and collaboration inquiry band.',

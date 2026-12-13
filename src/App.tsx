@@ -16,6 +16,7 @@ import { SelectedProjectsSection } from '@/src/components/sections/SelectedProje
 import { ProcessAndToolsSection } from '@/src/components/sections/ProcessAndToolsSection';
 import { AboutSection } from '@/src/components/sections/AboutSection';
 import { AchievementsSection } from '@/src/components/sections/AchievementsSection';
+import { KindWordsSection } from '@/src/components/sections/KindWordsSection';
 import { FOUNDATION_SECTION_SLOTS } from '@/src/data/profile';
 
 export default function App() {
@@ -30,6 +31,7 @@ export default function App() {
           <ProcessAndToolsSection />
           <AboutSection />
           <AchievementsSection />
+          <KindWordsSection />
 
           {FOUNDATION_SECTION_SLOTS.map((slot) => (
             <EditorialBand key={slot.id} id={slot.id}>
