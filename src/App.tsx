@@ -14,6 +14,8 @@ import { EditorialMotionProvider } from '@/src/components/motion/MotionPrimitive
 import { HeroSection } from '@/src/components/sections/HeroSection';
 import { SelectedProjectsSection } from '@/src/components/sections/SelectedProjectsSection';
 import { ProcessAndToolsSection } from '@/src/components/sections/ProcessAndToolsSection';
+import { AboutSection } from '@/src/components/sections/AboutSection';
+import { AchievementsSection } from '@/src/components/sections/AchievementsSection';
 import { FOUNDATION_SECTION_SLOTS } from '@/src/data/profile';
 
 export default function App() {
@@ -26,6 +28,8 @@ export default function App() {
         <EditorialFrame>
           <SelectedProjectsSection />
           <ProcessAndToolsSection />
+          <AboutSection />
+          <AchievementsSection />
 
           {FOUNDATION_SECTION_SLOTS.map((slot) => (
             <EditorialBand key={slot.id} id={slot.id}>

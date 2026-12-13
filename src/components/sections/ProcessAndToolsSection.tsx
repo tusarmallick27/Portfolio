@@ -6,7 +6,7 @@ import { PROCESS_STEPS, TOOL_CATEGORIES } from '@/src/data/about';
 export function ProcessAndToolsSection() {
   return (
     <section
-      id="about"
+      id="process"
       aria-label="Development Process and Tools"
       className="border-t border-[var(--border-hairline)]"
     >
