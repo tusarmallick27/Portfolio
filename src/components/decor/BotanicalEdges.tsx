@@ -1,28 +1,111 @@
-import { motion } from 'motion/react';
+import { motion, useReducedMotion } from 'motion/react';
+
+interface ParticleSpec {
+  id: number;
+  left: string;
+  top: string;
+  size: number;
+  duration: number;
+  delay: number;
+  driftY: number;
+  driftX: number;
+}
+
+const LUXURY_PARTICLES: ParticleSpec[] = [
+  { id: 1, left: '12%', top: '18%', size: 2.5, duration: 11, delay: 0, driftY: -26, driftX: 10 },
+  { id: 2, left: '24%', top: '34%', size: 2, duration: 14, delay: 1.4, driftY: -22, driftX: -8 },
+  { id: 3, left: '38%', top: '14%', size: 3, duration: 13, delay: 0.7, driftY: -30, driftX: 12 },
+  { id: 4, left: '64%', top: '20%', size: 2, duration: 12, delay: 2.1, driftY: -24, driftX: -12 },
+  { id: 5, left: '78%', top: '36%', size: 2.5, duration: 15, delay: 0.4, driftY: -28, driftX: 8 },
+  { id: 6, left: '88%', top: '22%', size: 2, duration: 11.5, delay: 1.8, driftY: -20, driftX: -10 },
+  { id: 7, left: '18%', top: '62%', size: 2.5, duration: 13.5, delay: 2.6, driftY: -25, driftX: 9 },
+  { id: 8, left: '82%', top: '68%', size: 2, duration: 14.5, delay: 1.1, driftY: -24, driftX: -9 },
+  { id: 9, left: '48%', top: '78%', size: 2.5, duration: 16, delay: 0.9, driftY: -22, driftX: 6 },
+  { id: 10, left: '72%', top: '86%', size: 2, duration: 12.5, delay: 2.4, driftY: -20, driftX: -7 },
+];
 
 export function BotanicalEdges() {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
     <div
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
       aria-hidden="true"
     >
-      {/* Atmospheric burgundy studio bloom */}
+      {/* Layer 1: Slow-drifting deep burgundy atmospheric gradient */}
       <motion.div
-        animate={{ opacity: [0.85, 1, 0.85], scale: [1, 1.03, 1] }}
-        transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
-        className="editorial-wine-glow absolute -top-20 left-1/2 h-[720px] w-[1180px] -translate-x-1/2"
+        animate={
+          prefersReducedMotion
+            ? undefined
+            : {
+                opacity: [0.84, 1, 0.84],
+                scale: [1, 1.045, 1],
+                y: [0, 14, 0],
+              }
+        }
+        transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut' }}
+        className="editorial-wine-glow absolute -top-24 left-1/2 h-[740px] w-[1220px] -translate-x-1/2"
       />
 
-      {/* Mid-page subtle crimson atmospheric side washes */}
-      <div className="pointer-events-none absolute top-[45%] -left-40 hidden h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(165,42,69,0.14)_0%,rgba(38,8,15,0.08)_48%,transparent_72%)] blur-3xl dark:lg:block" />
-      <div className="pointer-events-none absolute top-[55%] -right-40 hidden h-[520px] w-[520px] rounded-full bg-[radial-gradient(circle,rgba(165,42,69,0.14)_0%,rgba(38,8,15,0.08)_48%,transparent_72%)] blur-3xl dark:lg:block" />
+      {/* Layer 2: Soft red atmospheric side lighting */}
+      <motion.div
+        animate={
+          prefersReducedMotion
+            ? undefined
+            : { opacity: [0.65, 1, 0.65], y: [0, -18, 0] }
+        }
+        transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
+        className="pointer-events-none absolute top-[42%] -left-44 hidden h-[540px] w-[540px] rounded-full bg-[radial-gradient(circle,rgba(165,42,69,0.16)_0%,rgba(38,8,15,0.1)_48%,transparent_72%)] blur-3xl dark:lg:block"
+      />
+      <motion.div
+        animate={
+          prefersReducedMotion
+            ? undefined
+            : { opacity: [0.65, 1, 0.65], y: [0, 18, 0] }
+        }
+        transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
+        className="pointer-events-none absolute top-[52%] -right-44 hidden h-[540px] w-[540px] rounded-full bg-[radial-gradient(circle,rgba(165,42,69,0.16)_0%,rgba(38,8,15,0.1)_48%,transparent_72%)] blur-3xl dark:lg:block"
+      />
 
-      {/* Left-edge velvet crimson floral cluster */}
+      {/* Layer 3: Subtle floating champagne & crimson micro-particles (GPU-composited) */}
+      {!prefersReducedMotion && (
+        <div className="hidden sm:block">
+          {LUXURY_PARTICLES.map((p) => (
+            <motion.span
+              key={p.id}
+              style={{
+                left: p.left,
+                top: p.top,
+                width: p.size,
+                height: p.size,
+              }}
+              animate={{
+                y: [0, p.driftY, 0],
+                x: [0, p.driftX, 0],
+                opacity: [0.08, 0.42, 0.08],
+              }}
+              transition={{
+                duration: p.duration,
+                delay: p.delay,
+                repeat: Infinity,
+                ease: 'easeInOut',
+              }}
+              className="absolute rounded-full bg-[radial-gradient(circle,#E8D1BC_0%,#A52A45_70%,transparent_100%)]"
+            />
+          ))}
+        </div>
+      )}
+
+      {/* Layer 4: Left-edge velvet crimson floral cluster */}
       <motion.svg
         viewBox="0 0 260 520"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        animate={{ y: [0, -10, 0], rotate: [0, 1.2, 0] }}
+        animate={
+          prefersReducedMotion
+            ? undefined
+            : { y: [0, -12, 0], rotate: [0, 1.5, 0] }
+        }
         transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
         className="absolute top-[15%] -left-24 h-[350px] w-[175px] opacity-15 dark:opacity-35 sm:-left-20 sm:h-[410px] sm:w-[205px] md:opacity-20 dark:md:opacity-50 xl:left-0 xl:h-[460px] xl:w-[230px] xl:opacity-25 dark:xl:opacity-65"
       >
@@ -60,12 +143,16 @@ export function BotanicalEdges() {
         />
       </motion.svg>
 
-      {/* Right-edge velvet crimson floral cluster */}
+      {/* Layer 4: Right-edge velvet crimson floral cluster */}
       <motion.svg
         viewBox="0 0 260 520"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        animate={{ y: [0, 10, 0], rotate: [0, -1.2, 0] }}
+        animate={
+          prefersReducedMotion
+            ? undefined
+            : { y: [0, 12, 0], rotate: [0, -1.5, 0] }
+        }
         transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut', delay: 1.5 }}
         className="absolute top-[17%] -right-24 h-[350px] w-[175px] opacity-15 dark:opacity-35 sm:-right-20 sm:h-[410px] sm:w-[205px] md:opacity-20 dark:md:opacity-50 xl:right-0 xl:h-[460px] xl:w-[230px] xl:opacity-25 dark:xl:opacity-65"
       >
@@ -104,7 +191,7 @@ export function BotanicalEdges() {
         viewBox="0 0 220 260"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        animate={{ y: [0, -7, 0] }}
+        animate={prefersReducedMotion ? undefined : { y: [0, -8, 0] }}
         transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut', delay: 0.8 }}
         className="absolute bottom-0 -left-14 h-[190px] w-[160px] opacity-15 dark:opacity-30 md:opacity-20 dark:md:opacity-40 xl:left-0 xl:h-[240px] xl:w-[200px] xl:opacity-25 dark:xl:opacity-55"
       >
@@ -126,7 +213,7 @@ export function BotanicalEdges() {
         viewBox="0 0 220 260"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        animate={{ y: [0, 7, 0] }}
+        animate={prefersReducedMotion ? undefined : { y: [0, 8, 0] }}
         transition={{ duration: 13, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
         className="absolute right-0 bottom-0 h-[190px] w-[160px] opacity-15 dark:opacity-30 md:opacity-20 dark:md:opacity-40 xl:h-[240px] xl:w-[200px] xl:opacity-25 dark:xl:opacity-55"
       >

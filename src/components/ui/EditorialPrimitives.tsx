@@ -1,6 +1,8 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'react';
 import { ArrowRight } from 'lucide-react';
+import { motion } from 'motion/react';
 import { FourPointStar } from '@/src/components/decor/EditorialMarks';
+import { EDITORIAL_EASE } from '@/src/components/motion/MotionPrimitives';
 
 interface SectionHeaderProps {
   title: string;
@@ -20,13 +22,27 @@ export function EditorialSectionHeader({
   className = '',
 }: SectionHeaderProps) {
   return (
-    <div className={`flex flex-wrap items-center justify-between gap-4 ${className}`}>
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.5, ease: EDITORIAL_EASE }}
+      className={`flex flex-wrap items-center justify-between gap-4 ${className}`}
+    >
       <div className="flex items-center gap-2.5">
         <h2 className="editorial-kicker text-[13px] sm:text-sm tracking-[0.18em] text-[var(--text-primary)]">
           {title}
         </h2>
         {showStar && (
-          <FourPointStar className="h-3.5 w-3.5 text-[var(--text-primary)] shrink-0" />
+          <motion.span
+            initial={{ rotate: -45, scale: 0.8 }}
+            whileInView={{ rotate: 0, scale: 1 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.65, ease: EDITORIAL_EASE }}
+            className="inline-flex shrink-0"
+          >
+            <FourPointStar className="h-3.5 w-3.5 text-[var(--text-primary)] drop-shadow-[0_0_8px_rgba(165,42,69,0.45)]" />
+          </motion.span>
         )}
       </div>
 
@@ -56,7 +72,7 @@ export function EditorialSectionHeader({
           </button>
         )
       )}
-    </div>
+    </motion.div>
   );
 }
 

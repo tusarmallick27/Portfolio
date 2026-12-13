@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { motion, MotionConfig } from 'motion/react';
+import { motion, MotionConfig, useReducedMotion } from 'motion/react';
 
 export const EDITORIAL_EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -18,12 +18,14 @@ export function EditorialReveal({
   delay = 0,
   className = '',
 }: RevealBlockProps) {
+  const prefersReducedMotion = useReducedMotion();
+
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.45, delay, ease: EDITORIAL_EASE }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: 16, scale: 0.99 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.55, delay, ease: EDITORIAL_EASE }}
       className={className}
     >
       {children}

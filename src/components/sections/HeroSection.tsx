@@ -13,36 +13,41 @@ import { EDITORIAL_EASE } from '@/src/components/motion/MotionPrimitives';
 import { TusarMonogram } from '@/src/components/decor/EditorialMarks';
 import { PROFILE } from '@/src/data/profile';
 
+const PORTFOLIO_LETTERS = ['P', 'O', 'R', 'T', 'F', 'O', 'L', 'I', 'O'] as const;
+
 export function HeroSection() {
   const [portraitFailed, setPortraitFailed] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
   const prefersReducedMotion = useReducedMotion();
 
-  // Scroll-linked multi-plane depth parallax
+  // Scroll-linked multi-plane parallax
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ['start start', 'end start'],
   });
-  const mastheadScrollY = useTransform(scrollYProgress, [0, 1], [0, 30]);
+  const mastheadScrollY = useTransform(scrollYProgress, [0, 1], [0, 32]);
   const portraitScrollY = useTransform(scrollYProgress, [0, 1], [0, -16]);
 
-  // Pointer-driven subtle 3D perspective & light reflection parallax
+  // Pointer-driven multi-layer 3D parallax (ultra-subtle tilt to prevent facial distortion)
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
-  const springX = useSpring(pointerX, { stiffness: 110, damping: 22, mass: 0.65 });
-  const springY = useSpring(pointerY, { stiffness: 110, damping: 22, mass: 0.65 });
+  const springX = useSpring(pointerX, { stiffness: 105, damping: 24, mass: 0.7 });
+  const springY = useSpring(pointerY, { stiffness: 105, damping: 24, mass: 0.7 });
 
-  const portraitRotateY = useTransform(springX, [-0.5, 0.5], [-3.5, 3.5]);
-  const portraitRotateX = useTransform(springY, [-0.5, 0.5], [2.6, -2.6]);
-  const portraitShiftX = useTransform(springX, [-0.5, 0.5], [-9, 9]);
-  const portraitShiftY = useTransform(springY, [-0.5, 0.5], [-6, 6]);
+  const portraitRotateY = useTransform(springX, [-0.5, 0.5], [-1.8, 1.8]);
+  const portraitRotateX = useTransform(springY, [-0.5, 0.5], [1.4, -1.4]);
+  const portraitShiftX = useTransform(springX, [-0.5, 0.5], [-7, 7]);
+  const portraitShiftY = useTransform(springY, [-0.5, 0.5], [-5, 5]);
 
-  const mastheadShiftX = useTransform(springX, [-0.5, 0.5], [6, -6]);
-  const lightShiftX = useTransform(springX, [-0.5, 0.5], [16, -16]);
-  const lightShiftY = useTransform(springY, [-0.5, 0.5], [12, -12]);
+  const mastheadShiftX = useTransform(springX, [-0.5, 0.5], [8, -8]);
+  const rimGlowShiftX = useTransform(springX, [-0.5, 0.5], [18, -18]);
+  const rimGlowShiftY = useTransform(springY, [-0.5, 0.5], [14, -14]);
 
   const handlePointerMove = (event: MouseEvent<HTMLElement>) => {
     if (prefersReducedMotion || !heroRef.current) return;
+    if (typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches) {
+      return;
+    }
     const rect = heroRef.current.getBoundingClientRect();
     const nx = (event.clientX - rect.left) / rect.width - 0.5;
     const ny = (event.clientY - rect.top) / rect.height - 0.5;
@@ -72,7 +77,7 @@ export function HeroSection() {
       onMouseLeave={handlePointerLeave}
       className="relative overflow-x-clip pt-1 pb-0 sm:pt-3"
     >
-      {/* Moving Atmospheric Burgundy Studio Lighting & Red Reflections */}
+      {/* Moving Atmospheric Burgundy Studio Lighting */}
       <motion.div
         aria-hidden="true"
         animate={
@@ -80,17 +85,17 @@ export function HeroSection() {
             ? undefined
             : { opacity: [0.85, 1, 0.85], scale: [1, 1.04, 1] }
         }
-        transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-        style={prefersReducedMotion ? undefined : { x: lightShiftX, y: lightShiftY }}
+        transition={{ duration: 8.5, repeat: Infinity, ease: 'easeInOut' }}
+        style={prefersReducedMotion ? undefined : { x: rimGlowShiftX, y: rimGlowShiftY }}
         className="pointer-events-none absolute inset-x-0 top-8 bottom-0 z-0 bg-[radial-gradient(ellipse_66%_82%_at_50%_58%,rgba(165,42,69,0.34)_0%,rgba(38,8,15,0.52)_44%,transparent_76%)] opacity-35 dark:opacity-100"
       />
 
-      {/* Subtle Left & Right Hero-Edge Burgundy Floral Silhouettes */}
+      {/* Hero-Edge Floating Burgundy Floral Silhouettes */}
       <motion.svg
         aria-hidden="true"
         viewBox="0 0 180 280"
         fill="none"
-        animate={prefersReducedMotion ? undefined : { y: [0, -8, 0] }}
+        animate={prefersReducedMotion ? undefined : { y: [0, -9, 0], rotate: [0, 1.2, 0] }}
         transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
         className="pointer-events-none absolute top-24 -left-16 z-0 hidden h-64 w-44 opacity-25 dark:opacity-55 md:block"
       >
@@ -115,7 +120,7 @@ export function HeroSection() {
         aria-hidden="true"
         viewBox="0 0 180 280"
         fill="none"
-        animate={prefersReducedMotion ? undefined : { y: [0, 8, 0] }}
+        animate={prefersReducedMotion ? undefined : { y: [0, 9, 0], rotate: [0, -1.2, 0] }}
         transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
         className="pointer-events-none absolute top-28 -right-16 z-0 hidden h-64 w-44 opacity-25 dark:opacity-55 md:block"
       >
@@ -136,11 +141,8 @@ export function HeroSection() {
         />
       </motion.svg>
 
-      {/* Enormous Champagne-Cream PORTFOLIO Serif Heading (Background Plane) */}
+      {/* Enormous Champagne-Cream PORTFOLIO Serif Heading with Smooth Letter Reveals */}
       <motion.div
-        initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.85, ease: EDITORIAL_EASE }}
         style={
           prefersReducedMotion
             ? undefined
@@ -152,23 +154,40 @@ export function HeroSection() {
           id="hero-portfolio-title"
           className="font-display w-full origin-top scale-y-[1.16] text-center text-[clamp(2.55rem,14.2vw,11.5rem)] leading-[0.82] font-semibold tracking-[-0.025em] text-[var(--text-primary)] uppercase drop-shadow-[0_14px_38px_rgba(0,0,0,0.45)] select-none"
         >
-          Portfolio
+          <span className="sr-only">Portfolio</span>
+          <span aria-hidden="true" className="inline-flex w-full justify-center">
+            {PORTFOLIO_LETTERS.map((letter, idx) => (
+              <motion.span
+                key={`${letter}-${idx}`}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 26 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: 0.7,
+                  delay: idx * 0.042,
+                  ease: EDITORIAL_EASE,
+                }}
+                className="inline-block"
+              >
+                {letter}
+              </motion.span>
+            ))}
+          </span>
         </h1>
       </motion.div>
 
       {/* Center Portrait & Flanking Editorial Columns */}
       <div className="relative grid grid-cols-1 items-end gap-6 lg:grid-cols-12 lg:items-stretch lg:gap-4">
-        {/* CENTER PORTRAIT overlapping PORTFOLIO (Foreground 3D Depth Plane) */}
+        {/* CENTER PORTRAIT (Multi-layer 3D Depth Plane, Zero Facial Distortion) */}
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 26, scale: 1.04 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 26, scale: 1.03 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 1.15, delay: 0.12, ease: EDITORIAL_EASE }}
+          transition={{ duration: 1.15, delay: 0.16, ease: EDITORIAL_EASE }}
           style={
             prefersReducedMotion
               ? undefined
               : {
                   y: portraitScrollY,
-                  perspective: 1100,
+                  perspective: 1200,
                 }
           }
           className="relative z-20 -mt-5 flex items-end justify-center sm:-mt-10 lg:order-2 lg:col-span-4 lg:-mt-40 xl:-mt-48"
@@ -187,14 +206,19 @@ export function HeroSection() {
             }
             className="relative aspect-[3/4] w-[245px] shrink-0 sm:w-[300px] lg:w-[365px] xl:w-[395px]"
           >
-            {/* Cinematic burgundy studio rim-light behind shoulders & hair */}
-            <div
+            {/* Mid-ground Volumetric Burgundy Rim-Light Halo */}
+            <motion.div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-2 top-4 bottom-2 rounded-full bg-[radial-gradient(circle_at_54%_42%,rgba(198,59,89,0.42)_0%,rgba(165,42,69,0.28)_38%,rgba(38,8,15,0.18)_62%,transparent_80%)] blur-2xl"
+              style={
+                prefersReducedMotion
+                  ? undefined
+                  : { x: rimGlowShiftX, y: rimGlowShiftY }
+              }
+              className="pointer-events-none absolute inset-x-2 top-4 bottom-2 rounded-full bg-[radial-gradient(circle_at_54%_42%,rgba(198,59,89,0.46)_0%,rgba(165,42,69,0.3)_38%,rgba(38,8,15,0.2)_62%,transparent_80%)] blur-2xl"
             />
 
             {!portraitFailed ? (
-              <div className="relative h-full w-full overflow-hidden rounded-t-[180px] border border-[var(--border-strong)] shadow-[0_24px_54px_rgba(0,0,0,0.42)] dark:rounded-none dark:border-transparent dark:shadow-[0_32px_68px_rgba(0,0,0,0.86)] dark:hero-portrait-mask">
+              <div className="relative h-full w-full overflow-hidden rounded-t-[180px] border border-[var(--border-strong)] shadow-[0_24px_54px_rgba(0,0,0,0.42)] dark:rounded-none dark:border-transparent dark:shadow-[0_32px_68px_rgba(0,0,0,0.88)] dark:hero-portrait-mask">
                 <img
                   src={PROFILE.portraitUrl}
                   alt={`${PROFILE.name} — editorial black-blazer studio portrait`}
@@ -205,10 +229,10 @@ export function HeroSection() {
                   className="h-full w-full object-cover object-top"
                 />
 
-                {/* Subtle red light reflection & studio key highlight */}
+                {/* Foreground Studio Key & Crimson Reflection Overlay */}
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_72%_30%,rgba(198,59,89,0.16),transparent_48%),radial-gradient(circle_at_30%_22%,rgba(232,209,188,0.08),transparent_52%)]"
+                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_72%_30%,rgba(198,59,89,0.18),transparent_48%),radial-gradient(circle_at_30%_22%,rgba(232,209,188,0.09),transparent_52%)]"
                 />
 
                 {/* Seamless lower blend into the EditorialFrame top hairline */}
@@ -228,11 +252,11 @@ export function HeroSection() {
           </motion.div>
         </motion.div>
 
-        {/* LEFT CONTENT: Identity, Availability CTA, Red Cursive Tagline */}
+        {/* LEFT CONTENT: Personal Info, Availability CTA, Red Cursive Tagline */}
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, delay: 0.24, ease: EDITORIAL_EASE }}
+          transition={{ duration: 0.75, delay: 0.28, ease: EDITORIAL_EASE }}
           className="relative z-20 flex flex-col items-start justify-end gap-4 pb-2 lg:order-1 lg:col-span-4 lg:pt-12 lg:pb-8"
         >
           <div className="space-y-1">
@@ -259,7 +283,7 @@ export function HeroSection() {
             </EditorialButton>
           </div>
 
-          <p className="font-editorial-italic pt-1.5 text-2xl italic tracking-[0.015em] text-[var(--accent-crimson)] drop-shadow-[0_2px_14px_rgba(165,42,69,0.34)] sm:text-[29px]">
+          <p className="font-editorial-italic pt-1.5 text-2xl italic tracking-[0.015em] text-[var(--accent-crimson)] drop-shadow-[0_2px_14px_rgba(165,42,69,0.36)] sm:text-[29px]">
             {PROFILE.tagline.join(' • ')}
           </p>
         </motion.div>
@@ -268,7 +292,7 @@ export function HeroSection() {
         <motion.div
           initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, delay: 0.34, ease: EDITORIAL_EASE }}
+          transition={{ duration: 0.75, delay: 0.36, ease: EDITORIAL_EASE }}
           className="relative z-20 flex flex-col justify-between gap-7 pb-8 lg:order-3 lg:col-span-4 lg:items-end lg:pt-14 lg:pb-8 lg:text-right"
         >
           <p className="max-w-[295px] text-xs leading-[1.68] text-[var(--text-muted)] sm:text-[13px]">
