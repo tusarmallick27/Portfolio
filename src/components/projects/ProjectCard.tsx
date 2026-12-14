@@ -8,6 +8,10 @@ import {
   useTransform,
 } from 'motion/react';
 import { EDITORIAL_EASE } from '@/src/components/motion/MotionPrimitives';
+import {
+  getProjectBrandTheme,
+  ProjectLogoMark,
+} from '@/src/components/projects/ProjectBrandMarks';
 import { getHostname, type ProjectItem } from '@/src/data/projects';
 
 interface ProjectCardProps {
@@ -27,6 +31,7 @@ export function ProjectCard({
 
   const hostname = getHostname(project.liveUrl);
   const hasPreviewImage = Boolean(project.previewImage) && !imgError;
+  const brand = getProjectBrandTheme(project.id);
 
   // Smooth desktop-only 3D perspective hover tilt
   const mouseX = useMotionValue(0);
@@ -76,17 +81,35 @@ export function ProjectCard({
         }
         whileHover={prefersReducedMotion ? undefined : { y: -2 }}
         transition={{ duration: 0.25, ease: EDITORIAL_EASE }}
-        className={`group relative flex h-full flex-col justify-between overflow-hidden ${containerBorder} bg-[var(--bg-surface)]/95 p-5 transition-colors duration-200 hover:bg-[var(--bg-surface-elevated)] sm:p-6 dark:bg-[linear-gradient(165deg,rgba(38,8,15,0.44)_0%,rgba(10,4,5,0.98)_100%)] dark:hover:bg-[linear-gradient(165deg,rgba(48,10,19,0.58)_0%,rgba(12,4,6,0.98)_100%)] dark:hover:shadow-[inset_0_0_40px_rgba(165,42,69,0.12)]`}
+        className={`group relative flex h-full flex-col justify-between overflow-hidden ${containerBorder} bg-[var(--bg-surface)]/95 p-5 backdrop-blur-md transition-colors duration-200 hover:bg-[var(--bg-surface-elevated)] sm:p-6 dark:bg-[linear-gradient(165deg,rgba(38,8,15,0.48)_0%,rgba(9,4,5,0.98)_100%)] dark:hover:bg-[linear-gradient(165deg,rgba(48,10,19,0.62)_0%,rgba(11,4,6,0.98)_100%)] dark:hover:shadow-[inset_0_0_42px_rgba(165,42,69,0.14)]`}
       >
-        {/* Animated top border crimson luminescence on hover */}
+        {/* CARD BACKGROUND LAYER: Subtle brand radial glow + large watermark logo */}
+        <div
+          aria-hidden="true"
+          style={{ backgroundImage: brand.stageGlowStyle }}
+          className="pointer-events-none absolute -top-12 -right-12 z-0 h-56 w-56 opacity-40 blur-xl transition-opacity duration-500 group-hover:opacity-75"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-4 -right-4 z-0 h-32 w-32 opacity-[0.11] transition-all duration-500 ease-out group-hover:scale-110 group-hover:-rotate-3 group-hover:opacity-[0.2] dark:opacity-[0.16] dark:group-hover:opacity-[0.28]"
+        >
+          <ProjectLogoMark
+            projectId={project.id}
+            variant="watermark"
+            className="h-full w-full"
+          />
+        </div>
+
+        {/* Animated top hairline luminescence on hover */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-px origin-center scale-x-0 bg-gradient-to-r from-transparent via-[var(--accent-crimson-bright)] to-transparent transition-transform duration-500 ease-out group-hover:scale-x-100"
+          className="pointer-events-none absolute inset-x-0 top-0 z-10 h-px origin-center scale-x-0 bg-gradient-to-r from-transparent via-[var(--accent-crimson-bright)] to-transparent transition-transform duration-500 ease-out group-hover:scale-x-100"
         />
 
-        <div>
-          {/* Card Header: Large editorial project number + Title */}
-          <div className="flex items-start gap-3.5">
+        {/* FOREGROUND CONTENT */}
+        <div className="relative z-10">
+          {/* Top Metadata Row: Editorial Project Index + Details */}
+          <div className="flex items-center justify-between gap-3">
             <span
               aria-hidden="true"
               className="font-display text-2xl leading-none font-normal tracking-tight text-[var(--text-primary)]/90 transition-colors duration-200 group-hover:text-[var(--accent-crimson-bright)] sm:text-[26px]"
@@ -94,30 +117,39 @@ export function ProjectCard({
               {project.number}
             </span>
 
-            <div className="min-w-0 flex-1 pt-0.5">
-              <div className="flex items-center justify-between gap-2">
-                <h3 className="truncate text-xs font-semibold tracking-[0.16em] text-[var(--text-primary)] uppercase sm:text-[13px]">
-                  {project.title}
-                </h3>
-                {onInspect && (
-                  <button
-                    type="button"
-                    onClick={() => onInspect(project)}
-                    aria-label={`Inspect ${project.title} details`}
-                    className="text-[10px] font-medium tracking-[0.14em] text-[var(--text-subtle)] uppercase transition-colors duration-150 hover:text-[var(--accent-crimson-bright)] whitespace-nowrap shrink-0 cursor-pointer"
-                  >
-                    Details
-                  </button>
-                )}
-              </div>
-              <p className="mt-1.5 line-clamp-3 text-xs leading-relaxed text-[var(--text-muted)]">
-                {project.description}
-              </p>
-            </div>
+            {onInspect && (
+              <button
+                type="button"
+                onClick={() => onInspect(project)}
+                aria-label={`Inspect ${project.title} details`}
+                className="text-[10px] font-medium tracking-[0.16em] text-[var(--text-subtle)] uppercase transition-colors duration-150 hover:text-[var(--text-primary)] whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Details
+              </button>
+            )}
           </div>
 
-          {/* Pure Editorial Preview Window with smooth hover zoom */}
-          <div className="mt-4 overflow-hidden rounded-sm border border-[var(--border-hairline)] bg-[var(--bg-canvas)] transition-colors duration-200 group-hover:border-[var(--border-strong)]">
+          {/* Highlighted Foreground Project Name — Separate from Background Logo */}
+          <div className="mt-3">
+            <h3
+              className={`font-sans-ui bg-gradient-to-r ${brand.titleGradient} ${brand.titleGlowClass} bg-clip-text text-xl leading-tight font-extrabold tracking-[0.06em] text-transparent uppercase sm:text-[22px]`}
+            >
+              {project.title}
+            </h3>
+            <span
+              aria-hidden="true"
+              className={`mt-1.5 block h-px w-14 bg-gradient-to-r ${brand.accentRuleClass} opacity-75 transition-all duration-300 group-hover:w-24 group-hover:opacity-100`}
+            />
+          </div>
+
+          <p className="mt-2.5 line-clamp-3 text-xs leading-relaxed text-[var(--text-muted)]">
+            {project.description}
+          </p>
+
+          {/* Brand Visual Stage (Shows real screenshot if available, otherwise large original project logo) */}
+          <div
+            className={`mt-4 overflow-hidden rounded-sm border border-[var(--border-hairline)] bg-[#0A0507]/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-md transition-colors duration-200 ${brand.hoverBorderClass}`}
+          >
             <a
               href={project.liveUrl}
               target="_blank"
@@ -136,16 +168,33 @@ export function ProjectCard({
                   className="h-full w-full object-cover object-top transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
                 />
               ) : (
-                <div className="relative flex h-full w-full flex-col items-center justify-center bg-[radial-gradient(circle_at_30%_25%,rgba(165,42,69,0.24),transparent_62%),linear-gradient(155deg,var(--bg-surface-elevated)_0%,var(--bg-canvas)_100%)] p-5 text-center transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]">
-                  <span className="font-mono-index text-[10px] tracking-[0.22em] text-[var(--accent-crimson-bright)] uppercase">
-                    Project {project.number}
-                  </span>
-                  <p className="font-display mt-1.5 text-xl tracking-[0.06em] text-[var(--text-primary)] uppercase sm:text-2xl">
-                    {project.title}
-                  </p>
-                  <span className="mt-2.5 inline-flex items-center gap-1 text-[10px] tracking-[0.12em] text-[var(--text-subtle)]">
+                <div className="relative flex h-full w-full items-center justify-center p-5">
+                  {/* Ambient project-hue studio glow behind logo */}
+                  <div
+                    aria-hidden="true"
+                    style={{ backgroundImage: brand.stageGlowStyle }}
+                    className="pointer-events-none absolute inset-0 opacity-85 transition-opacity duration-300 group-hover:opacity-100"
+                  />
+
+                  {/* Subtle dark burgundy glass surface */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 bg-[linear-gradient(155deg,rgba(38,8,15,0.32)_0%,rgba(8,5,5,0.72)_100%)]"
+                  />
+
+                  {/* Large, recognizable, undistorted original project logo */}
+                  <div className="relative z-10 flex h-24 w-24 items-center justify-center opacity-80 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-110 group-hover:-translate-y-0.5 group-hover:opacity-100 sm:h-28 sm:w-28">
+                    <ProjectLogoMark
+                      projectId={project.id}
+                      variant="stage"
+                      className="h-full w-full drop-shadow-[0_10px_24px_rgba(0,0,0,0.65)]"
+                    />
+                  </div>
+
+                  {/* Subtle corner live hostname reference — zero overlap with centered logo */}
+                  <span className="pointer-events-none absolute right-2.5 bottom-2 z-10 inline-flex items-center gap-1 text-[9px] font-medium tracking-[0.08em] text-[#E8D1BC]/55 transition-colors duration-200 group-hover:text-[#E8D1BC]/85">
                     <span>{hostname}</span>
-                    <ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <ArrowUpRight className="h-2.5 w-2.5 shrink-0" aria-hidden="true" />
                   </span>
                 </div>
               )}
@@ -153,14 +202,14 @@ export function ProjectCard({
               {/* Subtle hover scrim */}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-transparent opacity-0 transition-opacity duration-200 group-hover:opacity-100"
               />
             </a>
           </div>
         </div>
 
         {/* Bottom Metadata & Action Row */}
-        <div className="mt-4 pt-1">
+        <div className="relative z-10 mt-4 pt-1">
           {project.techStack && project.techStack.length > 0 && (
             <div className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-[var(--border-hairline)] pb-2.5 text-[11px] tracking-[0.04em] text-[var(--text-muted)]">
               {project.techStack.map((tech, idx) => (
