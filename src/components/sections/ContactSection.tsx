@@ -111,7 +111,7 @@ export function ContactSection() {
           </ul>
 
           {/* Smaller Portfolio Portrait Thumbnail */}
-          <div className="relative aspect-[4/5] w-36 shrink-0 overflow-hidden rounded-sm border border-[var(--border-strong)] bg-[var(--bg-canvas)] shadow-[0_18px_40px_rgba(0,0,0,0.45)] dark:shadow-[0_20px_46px_rgba(0,0,0,0.82),0_0_24px_rgba(165,42,69,0.15)] sm:w-40">
+          <div className="relative aspect-[4/5] w-36 shrink-0 overflow-hidden rounded-sm border border-[var(--border-strong)] bg-[radial-gradient(circle_at_54%_40%,rgba(165,42,69,0.44)_0%,rgba(38,8,15,0.88)_58%,#080505_100%)] shadow-[0_18px_40px_rgba(0,0,0,0.45)] dark:shadow-[0_20px_46px_rgba(0,0,0,0.82),0_0_24px_rgba(165,42,69,0.2)] sm:w-40">
             {!portraitError ? (
               <>
                 <img
@@ -125,7 +125,7 @@ export function ContactSection() {
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#080505]/50 via-transparent to-transparent"
+                  className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_28%,rgba(198,59,89,0.14),transparent_52%),linear-gradient(to_top,rgba(8,5,5,0.55)_0%,transparent_40%)]"
                 />
               </>
             ) : (
