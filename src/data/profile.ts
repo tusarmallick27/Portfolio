@@ -33,7 +33,7 @@ export const NAV_ITEMS: NavItem[] = [
 
 export const PROFILE: ProfileConfig = {
   name: 'Tusar Mallick',
-  monogram: 'T',
+  monogram: 'TM',
   identity: 'B.Tech Undergraduate Student',
   degree: 'Bachelor of Technology',
   department: 'Computer Science & Engineering (AI & ML)',

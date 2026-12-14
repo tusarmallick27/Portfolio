@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+  <style>
+    .tm-ivory { fill: url(#tm-gold-dark); }
+    .tm-pillar-l { fill: url(#tm-gold-dark); fill-opacity: 0.94; }
+    .tm-pillar-r { fill: url(#tm-gold-dark); fill-opacity: 0.74; }
+    .tm-diag-l { fill: #F7E8D2; }
+    .tm-diag-r { fill: url(#tm-crimson-grad); }
+    @media (prefers-color-scheme: light) {
+      .tm-ivory { fill: url(#tm-gold-light); }
+      .tm-pillar-l { fill: url(#tm-gold-light); fill-opacity: 0.96; }
+      .tm-pillar-r { fill: url(#tm-gold-light); fill-opacity: 0.82; }
+      .tm-diag-l { fill: #B88B4A; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="tm-gold-dark" x1="5" y1="6" x2="35" y2="35" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7E8D2" />
+      <stop offset="52%" stop-color="#E8D1BC" />
+      <stop offset="100%" stop-color="#C89F66" />
+    </linearGradient>
+    <linearGradient id="tm-gold-light" x1="5" y1="6" x2="35" y2="35" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9A7138" />
+      <stop offset="55%" stop-color="#B98B4B" />
+      <stop offset="100%" stop-color="#6F4C1E" />
+    </linearGradient>
+    <linearGradient id="tm-crimson-grad" x1="19" y1="13" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C63B59" />
+      <stop offset="100%" stop-color="#8A1C34" />
+    </linearGradient>
+  </defs>
+
+  <!-- T Crown & Center Architectural Pillar -->
+  <path
+    class="tm-ivory"
+    d="M4.5 6H35.5L33 10.4H22.2V33.4L20 35.6L17.8 33.4V10.4H7L4.5 6Z"
+  />
+
+  <!-- Left M Vertical Pillar -->
+  <path
+    class="tm-pillar-l"
+    d="M7 13.4H11.4V34H7V13.4Z"
+  />
+
+  <!-- Right M Vertical Pillar (Subtle 3D Depth Plane) -->
+  <path
+    class="tm-pillar-r"
+    d="M28.6 13.4H33V34H28.6V13.4Z"
+  />
+
+  <!-- Left M Diagonal Facet -->
+  <path
+    class="tm-diag-l"
+    d="M7 13.4H11.6L20 22.8V27.6L7 13.4Z"
+  />
+
+  <!-- Right M Diagonal Facet (Deep Crimson Sculptural Accent) -->
+  <path
+    class="tm-diag-r"
+    d="M33 13.4H28.4L20 22.8V27.6L33 13.4Z"
+  />
+</svg>

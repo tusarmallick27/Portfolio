@@ -82,7 +82,7 @@ export function Navbar() {
       }`}
     >
       <div className="mx-auto flex max-w-[1160px] items-center justify-between gap-8 px-4 py-4 sm:px-6 lg:px-8">
-        {/* LEFT: Elegant T Monogram + TUSAR MALLICK */}
+        {/* LEFT: Custom TM Monogram + TUSAR MALLICK */}
         <a
           href="#home"
           onClick={(e) => {
@@ -92,8 +92,8 @@ export function Navbar() {
           className="group inline-flex items-center gap-3 text-[var(--text-primary)] whitespace-nowrap shrink-0"
           aria-label={`${PROFILE.name} — Home`}
         >
-          <TusarMonogram className="h-6 w-6 text-[var(--text-primary)] transition-all duration-200 group-hover:text-[var(--accent-crimson-bright)] group-hover:drop-shadow-[0_0_10px_rgba(165,42,69,0.5)]" />
-          <span className="text-[11px] font-medium tracking-[0.22em] uppercase transition-colors duration-200 group-hover:text-[var(--text-primary)] sm:text-xs">
+          <TusarMonogram className="h-7 w-7 text-[var(--text-primary)] transition-all duration-300 ease-out group-hover:scale-105 group-hover:drop-shadow-[0_0_12px_rgba(232,209,188,0.52)] sm:h-[30px] sm:w-[30px]" />
+          <span className="text-[11px] font-medium tracking-[0.22em] uppercase transition-all duration-300 group-hover:text-[var(--accent-crimson)] dark:group-hover:text-[#F7E8D2] dark:group-hover:drop-shadow-[0_0_8px_rgba(232,209,188,0.32)] sm:text-xs">
             {PROFILE.name}
           </span>
         </a>
