@@ -133,16 +133,10 @@
     );
   }
 
-  /* Seamless radial studio feather for the overlapping hero portrait in dark mode */
-  .hero-portrait-mask {
-    -webkit-mask-image:
-      radial-gradient(ellipse 78% 88% at 50% 48%, #000 60%, rgba(0, 0, 0, 0.78) 76%, transparent 97%),
-      linear-gradient(to bottom, #000 0%, #000 80%, transparent 100%);
-    -webkit-mask-composite: source-in;
-    mask-image:
-      radial-gradient(ellipse 78% 88% at 50% 48%, #000 60%, rgba(0, 0, 0, 0.78) 76%, transparent 97%),
-      linear-gradient(to bottom, #000 0%, #000 80%, transparent 100%);
-    mask-composite: intersect;
+  /* Subtle bottom-only edge fade for the transparent foreground hero cutout */
+  .hero-cutout-bottom-fade {
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 90%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 0%, #000 90%, transparent 100%);
   }
 }
 
