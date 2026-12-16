@@ -4,73 +4,140 @@ export interface ProjectBrandTheme {
   titleGradient: string;
   titleGlowClass: string;
   stageGlowStyle: string;
+  wallpaperGlowStyle: string;
   accentRuleClass: string;
   hoverBorderClass: string;
+  rimGradientStyle: string;
+  sweepGradientStyle: string;
+  accentColorHex: string;
 }
 
 export const PROJECT_BRAND_THEMES: Record<string, ProjectBrandTheme> = {
   techbuddy: {
+    // TECHBUDDY: electric cyan
     titleGradient:
-      'from-[#0284C7] via-[#0EA5E9] to-[#06B6D4] dark:from-[#60A5FA] dark:via-[#38BDF8] dark:to-[#22D3EE]',
-    titleGlowClass: 'dark:drop-shadow-[0_0_18px_rgba(56,189,248,0.42)]',
+      'from-[#0369A1] via-[#0891B2] to-[#0E7490] dark:from-[#BAE6FD] dark:via-[#38BDF8] dark:to-[#06B6D4]',
+    titleGlowClass:
+      'dark:drop-shadow-[0_2px_10px_rgba(34,211,238,0.18)] dark:group-hover:drop-shadow-[0_2px_16px_rgba(34,211,238,0.34)]',
     stageGlowStyle:
-      'radial-gradient(circle at 50% 48%, rgba(56,189,248,0.22) 0%, rgba(14,165,233,0.09) 42%, transparent 74%)',
-    accentRuleClass: 'from-[#38BDF8] via-[#22D3EE] to-transparent',
-    hoverBorderClass: 'group-hover:border-[#38BDF8]/45',
+      'radial-gradient(circle at 50% 48%, rgba(34,211,238,0.16) 0%, rgba(6,182,212,0.07) 46%, transparent 76%)',
+    wallpaperGlowStyle:
+      'radial-gradient(circle at 82% 22%, rgba(34,211,238,0.11) 0%, rgba(6,182,212,0.04) 42%, transparent 72%)',
+    accentRuleClass: 'from-[#67E8F9]/85 via-[#22D3EE]/70 to-transparent',
+    hoverBorderClass: 'group-hover:border-[#22D3EE]/40',
+    rimGradientStyle:
+      'linear-gradient(135deg, rgba(103,232,249,0.28) 0%, rgba(165,42,69,0.28) 48%, rgba(34,211,238,0.16) 100%)',
+    sweepGradientStyle:
+      'linear-gradient(108deg, transparent 22%, rgba(186,230,253,0.18) 50%, transparent 78%)',
+    accentColorHex: '#22D3EE',
   },
   communityguard: {
+    // COMMUNITYGUARD: blue and aqua
     titleGradient:
-      'from-[#0369A1] via-[#0284C7] to-[#0891B2] dark:from-[#38BDF8] dark:via-[#22D3EE] dark:to-[#00F2FE]',
-    titleGlowClass: 'dark:drop-shadow-[0_0_18px_rgba(0,242,254,0.4)]',
+      'from-[#1E40AF] via-[#0369A1] to-[#0891B2] dark:from-[#93C5FD] dark:via-[#38BDF8] dark:to-[#22D3EE]',
+    titleGlowClass:
+      'dark:drop-shadow-[0_2px_10px_rgba(56,189,248,0.18)] dark:group-hover:drop-shadow-[0_2px_16px_rgba(34,211,238,0.34)]',
     stageGlowStyle:
-      'radial-gradient(circle at 50% 48%, rgba(0,242,254,0.2) 0%, rgba(2,132,199,0.11) 44%, transparent 74%)',
-    accentRuleClass: 'from-[#22D3EE] via-[#00F2FE] to-transparent',
-    hoverBorderClass: 'group-hover:border-[#22D3EE]/45',
+      'radial-gradient(circle at 50% 48%, rgba(56,189,248,0.16) 0%, rgba(37,99,235,0.08) 46%, transparent 76%)',
+    wallpaperGlowStyle:
+      'radial-gradient(circle at 82% 22%, rgba(56,189,248,0.11) 0%, rgba(37,99,235,0.05) 42%, transparent 72%)',
+    accentRuleClass: 'from-[#60A5FA]/85 via-[#22D3EE]/70 to-transparent',
+    hoverBorderClass: 'group-hover:border-[#38BDF8]/40',
+    rimGradientStyle:
+      'linear-gradient(135deg, rgba(96,165,250,0.28) 0%, rgba(165,42,69,0.28) 48%, rgba(34,211,238,0.2) 100%)',
+    sweepGradientStyle:
+      'linear-gradient(108deg, transparent 22%, rgba(147,197,253,0.18) 50%, transparent 78%)',
+    accentColorHex: '#38BDF8',
   },
   ecotrack: {
+    // ECOTRACK: emerald green
     titleGradient:
-      'from-[#15803D] via-[#16A34A] to-[#059669] dark:from-[#86EFAC] dark:via-[#22C55E] dark:to-[#10B981]',
-    titleGlowClass: 'dark:drop-shadow-[0_0_18px_rgba(34,197,94,0.42)]',
+      'from-[#065F46] via-[#047857] to-[#059669] dark:from-[#A7F3D0] dark:via-[#34D399] dark:to-[#10B981]',
+    titleGlowClass:
+      'dark:drop-shadow-[0_2px_10px_rgba(16,185,129,0.18)] dark:group-hover:drop-shadow-[0_2px_16px_rgba(52,211,153,0.34)]',
     stageGlowStyle:
-      'radial-gradient(circle at 50% 48%, rgba(34,197,94,0.22) 0%, rgba(16,185,129,0.09) 44%, transparent 74%)',
-    accentRuleClass: 'from-[#4ADE80] via-[#10B981] to-transparent',
-    hoverBorderClass: 'group-hover:border-[#22C55E]/45',
+      'radial-gradient(circle at 50% 48%, rgba(16,185,129,0.16) 0%, rgba(5,150,105,0.07) 46%, transparent 76%)',
+    wallpaperGlowStyle:
+      'radial-gradient(circle at 82% 22%, rgba(52,211,153,0.11) 0%, rgba(16,185,129,0.04) 42%, transparent 72%)',
+    accentRuleClass: 'from-[#6EE7B7]/85 via-[#10B981]/70 to-transparent',
+    hoverBorderClass: 'group-hover:border-[#34D399]/40',
+    rimGradientStyle:
+      'linear-gradient(135deg, rgba(110,231,183,0.26) 0%, rgba(165,42,69,0.28) 48%, rgba(16,185,129,0.18) 100%)',
+    sweepGradientStyle:
+      'linear-gradient(108deg, transparent 22%, rgba(167,243,208,0.18) 50%, transparent 78%)',
+    accentColorHex: '#34D399',
   },
   accessora: {
+    // ACCESSORA: lavender and violet
     titleGradient:
-      'from-[#6D28D9] via-[#7C3AED] to-[#9333EA] dark:from-[#EDE9FE] dark:via-[#C4B5FD] dark:to-[#8B5CF6]',
-    titleGlowClass: 'dark:drop-shadow-[0_0_18px_rgba(167,139,250,0.44)]',
+      'from-[#5B21B6] via-[#6D28D9] to-[#7C3AED] dark:from-[#EDE9FE] dark:via-[#C4B5FD] dark:to-[#8B5CF6]',
+    titleGlowClass:
+      'dark:drop-shadow-[0_2px_10px_rgba(167,139,250,0.2)] dark:group-hover:drop-shadow-[0_2px_16px_rgba(196,181,253,0.36)]',
     stageGlowStyle:
-      'radial-gradient(circle at 50% 48%, rgba(167,139,250,0.22) 0%, rgba(139,92,246,0.1) 44%, transparent 74%)',
-    accentRuleClass: 'from-[#C4B5FD] via-[#8B5CF6] to-transparent',
-    hoverBorderClass: 'group-hover:border-[#A78BFA]/45',
+      'radial-gradient(circle at 50% 48%, rgba(167,139,250,0.16) 0%, rgba(139,92,246,0.08) 46%, transparent 76%)',
+    wallpaperGlowStyle:
+      'radial-gradient(circle at 82% 22%, rgba(196,181,253,0.11) 0%, rgba(139,92,246,0.05) 42%, transparent 72%)',
+    accentRuleClass: 'from-[#DDD6FE]/85 via-[#8B5CF6]/70 to-transparent',
+    hoverBorderClass: 'group-hover:border-[#C4B5FD]/40',
+    rimGradientStyle:
+      'linear-gradient(135deg, rgba(221,214,254,0.26) 0%, rgba(165,42,69,0.28) 48%, rgba(139,92,246,0.2) 100%)',
+    sweepGradientStyle:
+      'linear-gradient(108deg, transparent 22%, rgba(221,214,254,0.18) 50%, transparent 78%)',
+    accentColorHex: '#C4B5FD',
   },
   agronova: {
+    // AGRONOVA: emerald and warm gold
     titleGradient:
-      'from-[#15803D] via-[#65A30D] to-[#CA8A04] dark:from-[#4ADE80] dark:via-[#A3E635] dark:to-[#FACC15]',
-    titleGlowClass: 'dark:drop-shadow-[0_0_18px_rgba(234,179,8,0.36)]',
+      'from-[#047857] via-[#4D7C0F] to-[#B45309] dark:from-[#6EE7B7] dark:via-[#BEF264] dark:to-[#FBBF24]',
+    titleGlowClass:
+      'dark:drop-shadow-[0_2px_10px_rgba(251,191,36,0.18)] dark:group-hover:drop-shadow-[0_2px_16px_rgba(251,191,36,0.32)]',
     stageGlowStyle:
-      'radial-gradient(circle at 50% 48%, rgba(74,222,128,0.18) 0%, rgba(250,204,21,0.12) 44%, transparent 74%)',
-    accentRuleClass: 'from-[#4ADE80] via-[#FACC15] to-transparent',
-    hoverBorderClass: 'group-hover:border-[#A3E635]/45',
+      'radial-gradient(circle at 50% 48%, rgba(52,211,153,0.14) 0%, rgba(251,191,36,0.09) 46%, transparent 76%)',
+    wallpaperGlowStyle:
+      'radial-gradient(circle at 82% 22%, rgba(251,191,36,0.1) 0%, rgba(16,185,129,0.05) 42%, transparent 72%)',
+    accentRuleClass: 'from-[#34D399]/80 via-[#FBBF24]/75 to-transparent',
+    hoverBorderClass: 'group-hover:border-[#FBBF24]/40',
+    rimGradientStyle:
+      'linear-gradient(135deg, rgba(110,231,183,0.24) 0%, rgba(165,42,69,0.28) 48%, rgba(251,191,36,0.22) 100%)',
+    sweepGradientStyle:
+      'linear-gradient(108deg, transparent 22%, rgba(253,230,138,0.18) 50%, transparent 78%)',
+    accentColorHex: '#FBBF24',
   },
   queueless: {
+    // QUEUELESS: electric blue
     titleGradient:
-      'from-[#0E7490] via-[#0284C7] to-[#2563EB] dark:from-[#22D3EE] dark:via-[#38BDF8] dark:to-[#60A5FA]',
-    titleGlowClass: 'dark:drop-shadow-[0_0_18px_rgba(34,211,238,0.42)]',
+      'from-[#1E40AF] via-[#1D4ED8] to-[#0369A1] dark:from-[#BFDBFE] dark:via-[#60A5FA] dark:to-[#3B82F6]',
+    titleGlowClass:
+      'dark:drop-shadow-[0_2px_10px_rgba(59,130,246,0.2)] dark:group-hover:drop-shadow-[0_2px_16px_rgba(96,165,250,0.36)]',
     stageGlowStyle:
-      'radial-gradient(circle at 50% 48%, rgba(0,201,232,0.22) 0%, rgba(59,130,246,0.11) 44%, transparent 74%)',
-    accentRuleClass: 'from-[#00C9E8] via-[#60A5FA] to-transparent',
-    hoverBorderClass: 'group-hover:border-[#00C9E8]/45',
+      'radial-gradient(circle at 50% 48%, rgba(59,130,246,0.16) 0%, rgba(37,99,235,0.08) 46%, transparent 76%)',
+    wallpaperGlowStyle:
+      'radial-gradient(circle at 82% 22%, rgba(96,165,250,0.11) 0%, rgba(37,99,235,0.05) 42%, transparent 72%)',
+    accentRuleClass: 'from-[#93C5FD]/85 via-[#3B82F6]/70 to-transparent',
+    hoverBorderClass: 'group-hover:border-[#60A5FA]/40',
+    rimGradientStyle:
+      'linear-gradient(135deg, rgba(147,197,253,0.28) 0%, rgba(165,42,69,0.28) 48%, rgba(37,99,235,0.2) 100%)',
+    sweepGradientStyle:
+      'linear-gradient(108deg, transparent 22%, rgba(191,219,254,0.18) 50%, transparent 78%)',
+    accentColorHex: '#60A5FA',
   },
   folic: {
+    // FOLIC: pink and purple
     titleGradient:
-      'from-[#7E22CE] via-[#A21CAF] to-[#DB2777] dark:from-[#D8B4FE] dark:via-[#E879F9] dark:to-[#F472B6]',
-    titleGlowClass: 'dark:drop-shadow-[0_0_18px_rgba(244,114,182,0.42)]',
+      'from-[#9D174D] via-[#86198F] to-[#6B21A8] dark:from-[#FBCFE8] dark:via-[#E879F9] dark:to-[#A855F7]',
+    titleGlowClass:
+      'dark:drop-shadow-[0_2px_10px_rgba(232,121,249,0.18)] dark:group-hover:drop-shadow-[0_2px_16px_rgba(244,114,182,0.34)]',
     stageGlowStyle:
-      'radial-gradient(circle at 50% 48%, rgba(216,180,254,0.2) 0%, rgba(244,114,182,0.12) 44%, transparent 74%)',
-    accentRuleClass: 'from-[#D8B4FE] via-[#F472B6] to-transparent',
-    hoverBorderClass: 'group-hover:border-[#E879F9]/45',
+      'radial-gradient(circle at 50% 48%, rgba(244,114,182,0.15) 0%, rgba(168,85,247,0.08) 46%, transparent 76%)',
+    wallpaperGlowStyle:
+      'radial-gradient(circle at 82% 22%, rgba(244,114,182,0.11) 0%, rgba(168,85,247,0.05) 42%, transparent 72%)',
+    accentRuleClass: 'from-[#F472B6]/80 via-[#A855F7]/70 to-transparent',
+    hoverBorderClass: 'group-hover:border-[#F472B6]/40',
+    rimGradientStyle:
+      'linear-gradient(135deg, rgba(249,168,212,0.26) 0%, rgba(165,42,69,0.28) 48%, rgba(168,85,247,0.2) 100%)',
+    sweepGradientStyle:
+      'linear-gradient(108deg, transparent 22%, rgba(249,168,212,0.18) 50%, transparent 78%)',
+    accentColorHex: '#F472B6',
   },
 };
 
@@ -79,8 +146,15 @@ const FALLBACK_THEME: ProjectBrandTheme = {
   titleGlowClass: 'dark:drop-shadow-[0_0_14px_rgba(165,42,69,0.4)]',
   stageGlowStyle:
     'radial-gradient(circle at 50% 48%, rgba(165,42,69,0.24) 0%, transparent 72%)',
+  wallpaperGlowStyle:
+    'radial-gradient(circle at 82% 22%, rgba(165,42,69,0.16) 0%, transparent 72%)',
   accentRuleClass: 'from-[var(--accent-crimson-bright)] to-transparent',
   hoverBorderClass: 'group-hover:border-[var(--accent-crimson)]/50',
+  rimGradientStyle:
+    'linear-gradient(135deg, rgba(198,59,89,0.32) 0%, rgba(62,19,30,0.6) 100%)',
+  sweepGradientStyle:
+    'linear-gradient(108deg, transparent 20%, rgba(198,59,89,0.22) 48%, rgba(255,255,255,0.12) 52%, transparent 78%)',
+  accentColorHex: '#c63b59',
 };
 
 export function getProjectBrandTheme(projectId: string): ProjectBrandTheme {

@@ -4,9 +4,15 @@
 @theme {
   /* Typography */
   --font-display: "Playfair Display", Georgia, serif;
+  --font-editorial-serif: "Cormorant Garamond", "Playfair Display", Georgia, serif;
   --font-editorial-italic: "Playfair Display", Georgia, serif;
+  --font-script: "Great Vibes", "Playfair Display", Georgia, cursive;
+  --font-condensed: "Barlow Condensed", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-gallery: "Bricolage Grotesque", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-tools-display: "Syne", "Plus Jakarta Sans", system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-mono-label: "DM Mono", "JetBrains Mono", ui-monospace, monospace;
 }
 
 :root {
@@ -84,8 +90,28 @@
     font-family: var(--font-display);
   }
 
+  .font-editorial-serif {
+    font-family: var(--font-editorial-serif);
+  }
+
   .font-editorial-italic {
     font-family: var(--font-editorial-italic);
+  }
+
+  .font-cursive-script {
+    font-family: var(--font-script);
+  }
+
+  .font-condensed-display {
+    font-family: var(--font-condensed);
+  }
+
+  .font-gallery-display {
+    font-family: var(--font-gallery);
+  }
+
+  .font-tools-display {
+    font-family: var(--font-tools-display);
   }
 
   .font-sans-ui {
@@ -95,6 +121,34 @@
   .font-mono-index {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
+  }
+
+  .font-mono-label {
+    font-family: var(--font-mono-label);
+    font-variant-numeric: tabular-nums;
+  }
+
+  @keyframes luxury-border-glide {
+    0% {
+      transform: translateX(-120%) skewX(-20deg);
+      opacity: 0;
+    }
+    18% {
+      opacity: 0.75;
+    }
+    50% {
+      transform: translateX(360%) skewX(-20deg);
+      opacity: 0.75;
+    }
+    65%,
+    100% {
+      transform: translateX(360%) skewX(-20deg);
+      opacity: 0;
+    }
+  }
+
+  .animate-border-glide {
+    animation: luxury-border-glide 7.5s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   }
 
   .editorial-kicker {

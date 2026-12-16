@@ -4,10 +4,21 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 let registered = false;
 
+export const CHOREOGRAPHY = {
+  easeOut: 'power3.out',
+  easeInOut: 'power2.inOut',
+  easeSpring: 'back.out(1.65)',
+  perspective: 1100,
+  triggerStart: 'top 86%',
+} as const;
+
 export function ensureScrollTrigger() {
   if (typeof window === 'undefined') return;
   if (!registered) {
     gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({
+      ignoreMobileResize: true,
+    });
     registered = true;
   }
 }

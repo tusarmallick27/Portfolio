@@ -16,6 +16,7 @@ import { ensureScrollTrigger } from '@/src/components/motion/ScrollChoreography'
 import { HeroSection } from '@/src/components/sections/HeroSection';
 import { SelectedProjectsSection } from '@/src/components/sections/SelectedProjectsSection';
 import { ProcessAndToolsSection } from '@/src/components/sections/ProcessAndToolsSection';
+import { BeyondTheCodeSection } from '@/src/components/sections/BeyondTheCodeSection';
 import { AboutSection } from '@/src/components/sections/AboutSection';
 import { AchievementsSection } from '@/src/components/sections/AchievementsSection';
 import { KindWordsSection } from '@/src/components/sections/KindWordsSection';
@@ -80,6 +81,7 @@ export default function App() {
         <EditorialFrame>
           <SelectedProjectsSection />
           <ProcessAndToolsSection />
+          <BeyondTheCodeSection />
           <AboutSection />
           <AchievementsSection />
           <KindWordsSection />
