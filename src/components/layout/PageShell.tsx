@@ -30,7 +30,7 @@ interface EditorialFrameProps {
 export function EditorialFrame({ children, className = '' }: EditorialFrameProps) {
   return (
     <div
-      className={`overflow-hidden border border-[var(--border-hairline)] bg-[var(--bg-surface)]/90 shadow-[0_24px_70px_rgba(0,0,0,0.12)] transition-colors duration-200 dark:luxury-burgundy-panel dark:shadow-[0_36px_96px_rgba(0,0,0,0.88),0_0_90px_rgba(165,42,69,0.1),inset_0_1px_0_rgba(232,209,188,0.06)] ${className}`}
+      className={`overflow-x-clip border border-[var(--border-hairline)] bg-[var(--bg-surface)]/90 shadow-[0_24px_70px_rgba(0,0,0,0.12)] transition-colors duration-200 dark:luxury-burgundy-panel dark:shadow-[0_36px_96px_rgba(0,0,0,0.88),0_0_90px_rgba(165,42,69,0.1),inset_0_1px_0_rgba(232,209,188,0.06)] ${className}`}
     >
       {children}
     </div>

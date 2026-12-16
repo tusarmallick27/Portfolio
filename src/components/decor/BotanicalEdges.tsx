@@ -1,4 +1,8 @@
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion, useReducedMotion } from 'motion/react';
+import { ensureScrollTrigger } from '@/src/components/motion/ScrollChoreography';
 
 interface ParticleSpec {
   id: number;
@@ -26,9 +30,68 @@ const LUXURY_PARTICLES: ParticleSpec[] = [
 
 export function BotanicalEdges() {
   const prefersReducedMotion = useReducedMotion();
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    ensureScrollTrigger();
+    const el = rootRef.current;
+    if (!el || prefersReducedMotion) return;
+
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 1024px)', () => {
+      const leftFloral = el.querySelector<HTMLElement>('[data-floral-left]');
+      const rightFloral = el.querySelector<HTMLElement>('[data-floral-right]');
+      const bottomFlorals = el.querySelectorAll<HTMLElement>('[data-floral-bottom]');
+
+      if (leftFloral) {
+        gsap.to(leftFloral, {
+          y: -90,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: document.body,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: 1.4,
+          },
+        });
+      }
+
+      if (rightFloral) {
+        gsap.to(rightFloral, {
+          y: 80,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: document.body,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: 1.5,
+          },
+        });
+      }
+
+      if (bottomFlorals.length > 0) {
+        gsap.to(bottomFlorals, {
+          y: -45,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: document.body,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: 1.2,
+          },
+        });
+      }
+    });
+
+    return () => {
+      mm.revert();
+      ScrollTrigger.refresh();
+    };
+  }, [prefersReducedMotion]);
 
   return (
     <div
+      ref={rootRef}
       className="pointer-events-none fixed inset-0 z-0 overflow-hidden select-none"
       aria-hidden="true"
     >
@@ -97,18 +160,19 @@ export function BotanicalEdges() {
       )}
 
       {/* Layer 4: Left-edge velvet crimson floral cluster */}
-      <motion.svg
-        viewBox="0 0 260 520"
-        fill="none"
-        xmlns="http://www.w3.org/2000/svg"
-        animate={
-          prefersReducedMotion
-            ? undefined
-            : { y: [0, -12, 0], rotate: [0, 1.5, 0] }
-        }
-        transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
-        className="absolute top-[15%] -left-24 h-[350px] w-[175px] opacity-15 dark:opacity-35 sm:-left-20 sm:h-[410px] sm:w-[205px] md:opacity-20 dark:md:opacity-50 xl:left-0 xl:h-[460px] xl:w-[230px] xl:opacity-25 dark:xl:opacity-65"
-      >
+      <div data-floral-left className="absolute inset-0">
+        <motion.svg
+          viewBox="0 0 260 520"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : { y: [0, -12, 0], rotate: [0, 1.5, 0] }
+          }
+          transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute top-[15%] -left-24 h-[350px] w-[175px] opacity-15 dark:opacity-35 sm:-left-20 sm:h-[410px] sm:w-[205px] md:opacity-20 dark:md:opacity-50 xl:left-0 xl:h-[460px] xl:w-[230px] xl:opacity-25 dark:xl:opacity-65"
+        >
         <defs>
           <radialGradient id="petal-left-1" cx="50%" cy="50%" r="60%">
             <stop offset="0%" stopColor="#A52A45" stopOpacity="0.92" />
@@ -142,8 +206,10 @@ export function BotanicalEdges() {
           fill="url(#petal-left-2)"
         />
       </motion.svg>
+      </div>
 
       {/* Layer 4: Right-edge velvet crimson floral cluster */}
+      <div data-floral-right className="absolute inset-0">
       <motion.svg
         viewBox="0 0 260 520"
         fill="none"
@@ -185,8 +251,10 @@ export function BotanicalEdges() {
           fill="url(#petal-right-2)"
         />
       </motion.svg>
+      </div>
 
       {/* Bottom-left subtle burgundy petal */}
+      <div data-floral-bottom className="absolute inset-0">
       <motion.svg
         viewBox="0 0 220 260"
         fill="none"
@@ -229,6 +297,7 @@ export function BotanicalEdges() {
           fill="url(#petal-bottom-right)"
         />
       </motion.svg>
+      </div>
     </div>
   );
 }

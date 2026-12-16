@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { EditorialFrame, PageShell } from '@/src/components/layout/PageShell';
 import { Footer } from '@/src/components/layout/Footer';
 import {
@@ -11,6 +12,7 @@ import {
   INTRO_SESSION_KEY,
 } from '@/src/components/motion/CinematicIntro';
 import { EditorialMotionProvider } from '@/src/components/motion/MotionPrimitives';
+import { ensureScrollTrigger } from '@/src/components/motion/ScrollChoreography';
 import { HeroSection } from '@/src/components/sections/HeroSection';
 import { SelectedProjectsSection } from '@/src/components/sections/SelectedProjectsSection';
 import { ProcessAndToolsSection } from '@/src/components/sections/ProcessAndToolsSection';
@@ -46,6 +48,22 @@ export default function App() {
   const handleIntroComplete = useCallback(() => {
     setIntroActive(false);
   }, []);
+
+  useEffect(() => {
+    if (!portfolioReady) return;
+    ensureScrollTrigger();
+    const rafId = window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+    const timer = window.setTimeout(() => {
+      ScrollTrigger.refresh();
+    }, 180);
+
+    return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timer);
+    };
+  }, [portfolioReady, introActive]);
 
   return (
     <EditorialMotionProvider>

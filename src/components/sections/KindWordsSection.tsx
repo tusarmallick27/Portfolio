@@ -1,9 +1,15 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
 import { User } from 'lucide-react';
 import { motion } from 'motion/react';
 import { EditorialBand } from '@/src/components/layout/PageShell';
 import { EditorialSectionHeader } from '@/src/components/ui/EditorialPrimitives';
-import { EDITORIAL_EASE, EditorialReveal } from '@/src/components/motion/MotionPrimitives';
+import { EDITORIAL_EASE } from '@/src/components/motion/MotionPrimitives';
+import {
+  AnimatedHairline,
+  ensureScrollTrigger,
+  prefersReducedMotion,
+} from '@/src/components/motion/ScrollChoreography';
 import { TESTIMONIALS, type TestimonialItem } from '@/src/data/testimonials';
 
 function TestimonialAvatar({
@@ -25,6 +31,7 @@ function TestimonialAvatar({
   if (avatarUrl && !imgFailed) {
     return (
       <img
+        data-testimonial-avatar
         src={avatarUrl}
         alt={name}
         loading="lazy"
@@ -38,6 +45,7 @@ function TestimonialAvatar({
 
   return (
     <div
+      data-testimonial-avatar
       aria-hidden="true"
       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface-elevated)] text-xs font-medium tracking-[0.08em] text-[var(--text-primary)] transition-colors duration-200 group-hover:border-[var(--accent-crimson-bright)]"
     >
@@ -46,16 +54,10 @@ function TestimonialAvatar({
   );
 }
 
-function TestimonialCard({
-  item,
-  index,
-}: {
-  item: TestimonialItem;
-  index: number;
-}) {
+function TestimonialCard({ item }: { item: TestimonialItem }) {
   return (
-    <EditorialReveal
-      delay={index * 0.08}
+    <article
+      data-testimonial-card
       className="group flex h-full flex-col justify-between gap-6 py-6 first:pt-2 last:pb-2 lg:px-7 lg:py-3 lg:first:pl-0 lg:last:pr-0"
     >
       <motion.div
@@ -64,8 +66,9 @@ function TestimonialCard({
         className="flex items-start gap-3.5"
       >
         <span
+          data-quote-mark
           aria-hidden="true"
-          className="font-display -mt-1 shrink-0 text-5xl leading-[0.75] font-bold text-[var(--accent-crimson)] drop-shadow-[0_2px_10px_rgba(165,45,69,0.28)] transition-colors duration-200 group-hover:text-[var(--accent-crimson-bright)] select-none"
+          className="font-display -mt-1 inline-block shrink-0 text-5xl leading-[0.75] font-bold text-[var(--accent-crimson)] drop-shadow-[0_2px_10px_rgba(165,45,69,0.28)] transition-colors duration-200 group-hover:text-[var(--accent-crimson-bright)] select-none"
         >
           &ldquo;
         </span>
@@ -85,7 +88,7 @@ function TestimonialCard({
           </p>
         </div>
       </div>
-    </EditorialReveal>
+    </article>
   );
 }
 
@@ -94,6 +97,91 @@ function TestimonialCard({
  * Hidden by default until genuine testimonials are added to TESTIMONIALS in src/data/testimonials.ts.
  */
 export function KindWordsSection() {
+  const sectionRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (TESTIMONIALS.length === 0) return;
+    ensureScrollTrigger();
+    const container = sectionRef.current;
+    if (!container || prefersReducedMotion()) return;
+
+    const ctx = gsap.context(() => {
+      const glow = container.querySelector<HTMLElement>('[data-kindwords-glow]');
+      const cards = container.querySelectorAll<HTMLElement>('[data-testimonial-card]');
+      const quotes = container.querySelectorAll<HTMLElement>('[data-quote-mark]');
+      const avatars = container.querySelectorAll<HTMLElement>('[data-testimonial-avatar]');
+
+      if (glow) {
+        gsap.from(glow, {
+          opacity: 0,
+          scale: 0.92,
+          duration: 1.0,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: container,
+            start: 'top 84%',
+            once: true,
+          },
+        });
+      }
+
+      if (cards.length > 0) {
+        gsap.from(cards, {
+          y: 22,
+          opacity: 0,
+          duration: 0.72,
+          stagger: 0.12,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: container,
+            start: 'top 82%',
+            once: true,
+          },
+        });
+      }
+
+      if (quotes.length > 0) {
+        gsap.from(quotes, {
+          y: -10,
+          scale: 0.82,
+          opacity: 0,
+          duration: 0.75,
+          stagger: 0.12,
+          delay: 0.1,
+          ease: 'back.out(1.6)',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: container,
+            start: 'top 82%',
+            once: true,
+          },
+        });
+      }
+
+      if (avatars.length > 0) {
+        gsap.from(avatars, {
+          clipPath: 'circle(0% at 50% 50%)',
+          scale: 0.88,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.12,
+          delay: 0.18,
+          ease: 'power3.out',
+          clearProps: 'clipPath,transform,opacity',
+          scrollTrigger: {
+            trigger: container,
+            start: 'top 82%',
+            once: true,
+          },
+        });
+      }
+    }, container);
+
+    return () => ctx.revert();
+  }, []);
+
   if (TESTIMONIALS.length === 0) {
     return null;
   }
@@ -101,17 +189,28 @@ export function KindWordsSection() {
   return (
     <EditorialBand
       id="testimonials"
-      className="bg-[var(--bg-surface)]/90 bg-[radial-gradient(ellipse_70%_80%_at_50%_20%,rgba(148,22,48,0.12),transparent_72%)]"
+      className="relative overflow-hidden bg-[var(--bg-surface)]/90"
     >
-      <EditorialSectionHeader
-        title="Kind Words"
-        className="mb-6 border-b border-[var(--border-hairline)] pb-3.5 sm:mb-7"
-      />
+      <div
+        ref={sectionRef}
+        className="relative"
+      >
+        <div
+          data-kindwords-glow
+          aria-hidden="true"
+          className="pointer-events-none -inset-x-8 -inset-y-8 absolute bg-[radial-gradient(ellipse_70%_80%_at_50%_20%,rgba(148,22,48,0.14),transparent_72%)]"
+        />
 
-      <div className="grid grid-cols-1 divide-y divide-[var(--border-hairline)] lg:grid-cols-3 lg:divide-x lg:divide-y-0">
-        {TESTIMONIALS.map((item, index) => (
-          <TestimonialCard key={item.id} item={item} index={index} />
-        ))}
+        <div className="relative mb-6 sm:mb-7">
+          <EditorialSectionHeader title="Kind Words" className="pb-3.5" />
+          <AnimatedHairline />
+        </div>
+
+        <div className="relative grid grid-cols-1 divide-y divide-[var(--border-hairline)] lg:grid-cols-3 lg:divide-x lg:divide-y-0">
+          {TESTIMONIALS.map((item) => (
+            <TestimonialCard key={item.id} item={item} />
+          ))}
+        </div>
       </div>
     </EditorialBand>
   );
