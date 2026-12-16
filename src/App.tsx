@@ -3,8 +3,13 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+import { useCallback, useState } from 'react';
 import { EditorialFrame, PageShell } from '@/src/components/layout/PageShell';
 import { Footer } from '@/src/components/layout/Footer';
+import {
+  CinematicIntro,
+  INTRO_SESSION_KEY,
+} from '@/src/components/motion/CinematicIntro';
 import { EditorialMotionProvider } from '@/src/components/motion/MotionPrimitives';
 import { HeroSection } from '@/src/components/sections/HeroSection';
 import { SelectedProjectsSection } from '@/src/components/sections/SelectedProjectsSection';
@@ -14,11 +19,44 @@ import { AchievementsSection } from '@/src/components/sections/AchievementsSecti
 import { KindWordsSection } from '@/src/components/sections/KindWordsSection';
 import { ContactSection } from '@/src/components/sections/ContactSection';
 
+function shouldSkipIntroOnMount(): boolean {
+  if (typeof window === 'undefined') return true;
+  try {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return true;
+    }
+    return sessionStorage.getItem(INTRO_SESSION_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 export default function App() {
+  const [introActive, setIntroActive] = useState<boolean>(
+    () => !shouldSkipIntroOnMount()
+  );
+  const [portfolioReady, setPortfolioReady] = useState<boolean>(() =>
+    shouldSkipIntroOnMount()
+  );
+
+  const handleRevealPortfolio = useCallback(() => {
+    setPortfolioReady(true);
+  }, []);
+
+  const handleIntroComplete = useCallback(() => {
+    setIntroActive(false);
+  }, []);
+
   return (
     <EditorialMotionProvider>
-      <PageShell>
-        <HeroSection />
+      <CinematicIntro
+        active={introActive}
+        onRevealPortfolio={handleRevealPortfolio}
+        onComplete={handleIntroComplete}
+      />
+
+      <PageShell ready={portfolioReady}>
+        <HeroSection ready={portfolioReady} />
 
         {/* Framed Editorial Section Architecture */}
         <EditorialFrame>

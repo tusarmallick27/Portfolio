@@ -6,7 +6,7 @@ import { TusarMonogram } from '@/src/components/decor/EditorialMarks';
 import { EDITORIAL_EASE } from '@/src/components/motion/MotionPrimitives';
 import { useTheme } from '@/src/hooks/useTheme';
 
-export function Navbar() {
+export function Navbar({ ready = true }: { ready?: boolean }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState<string>('home');
@@ -72,9 +72,9 @@ export function Navbar() {
 
   return (
     <motion.header
-      initial={prefersReducedMotion ? false : { opacity: 0, y: -8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.55, ease: EDITORIAL_EASE }}
+      initial={prefersReducedMotion ? false : { opacity: 0, y: -10 }}
+      animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: -10 }}
+      transition={{ duration: 0.7, delay: ready ? 0.18 : 0, ease: EDITORIAL_EASE }}
       className={`sticky top-0 z-40 transition-all duration-300 ${
         scrolled
           ? 'border-b border-[var(--border-hairline)] bg-[var(--bg-header)] shadow-[0_14px_36px_rgba(0,0,0,0.18)] backdrop-blur-md dark:shadow-[0_16px_42px_rgba(0,0,0,0.68),0_1px_0_rgba(165,42,69,0.16)]'

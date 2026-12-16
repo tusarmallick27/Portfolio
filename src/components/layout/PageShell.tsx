@@ -4,15 +4,16 @@ import { Navbar } from '@/src/components/layout/Navbar';
 
 interface PageShellProps {
   children: ReactNode;
+  ready?: boolean;
 }
 
-export function PageShell({ children }: PageShellProps) {
+export function PageShell({ children, ready = true }: PageShellProps) {
   return (
     <div className="relative min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] transition-colors duration-200">
       <BotanicalEdges />
 
       <div className="relative z-10 flex min-h-screen flex-col">
-        <Navbar />
+        <Navbar ready={ready} />
         <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-2 pb-14 sm:px-6 lg:px-8">
           {children}
         </main>

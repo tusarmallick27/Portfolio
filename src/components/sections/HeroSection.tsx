@@ -15,7 +15,7 @@ import { PROFILE } from '@/src/data/profile';
 
 const PORTFOLIO_LETTERS = ['P', 'O', 'R', 'T', 'F', 'O', 'L', 'I', 'O'] as const;
 
-export function HeroSection() {
+export function HeroSection({ ready = true }: { ready?: boolean }) {
   const [portraitFailed, setPortraitFailed] = useState(false);
   const heroRef = useRef<HTMLElement>(null);
   const prefersReducedMotion = useReducedMotion();
@@ -159,11 +159,11 @@ export function HeroSection() {
             {PORTFOLIO_LETTERS.map((letter, idx) => (
               <motion.span
                 key={`${letter}-${idx}`}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: 26 }}
+                animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 26 }}
                 transition={{
-                  duration: 0.7,
-                  delay: idx * 0.04,
+                  duration: 0.75,
+                  delay: ready ? idx * 0.042 : 0,
                   ease: EDITORIAL_EASE,
                 }}
                 className="inline-block"
@@ -177,9 +177,9 @@ export function HeroSection() {
 
       {/* LAYER 4: Isolated Transparent Foreground Portrait Cutout (No Container, No Box, Floats Over PORTFOLIO) */}
       <motion.div
-        initial={prefersReducedMotion ? false : { opacity: 0, y: 24, scale: 1.02 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 1.1, delay: 0.16, ease: EDITORIAL_EASE }}
+        initial={prefersReducedMotion ? false : { opacity: 0, y: 34, scale: 1.04 }}
+        animate={ready ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 34, scale: 1.04 }}
+        transition={{ duration: 1.15, delay: ready ? 0.22 : 0, ease: EDITORIAL_EASE }}
         style={
           prefersReducedMotion
             ? undefined
@@ -229,9 +229,9 @@ export function HeroSection() {
       <div className="relative z-30 grid grid-cols-1 items-end gap-7 pt-5 pb-7 sm:grid-cols-2 sm:pt-6 lg:grid-cols-12 lg:gap-4 lg:pt-20 lg:pb-8">
         {/* LEFT CONTENT: Personal Info, Availability CTA, Red Cursive Tagline */}
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, delay: 0.28, ease: EDITORIAL_EASE }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+          animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+          transition={{ duration: 0.8, delay: ready ? 0.34 : 0, ease: EDITORIAL_EASE }}
           className="flex flex-col items-start justify-end gap-4 lg:col-span-4"
         >
           <div className="space-y-1">
@@ -265,9 +265,9 @@ export function HeroSection() {
 
         {/* RIGHT CONTENT: Quoted Introduction & Location with Minimal Globe */}
         <motion.div
-          initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.75, delay: 0.36, ease: EDITORIAL_EASE }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+          animate={ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
+          transition={{ duration: 0.8, delay: ready ? 0.42 : 0, ease: EDITORIAL_EASE }}
           className="flex flex-col justify-between gap-7 sm:items-end sm:text-right lg:col-span-4 lg:col-start-9 lg:h-full"
         >
           <p className="max-w-[295px] text-xs leading-[1.68] text-[var(--text-muted)] sm:text-[13px]">
