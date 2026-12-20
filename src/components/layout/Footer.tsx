@@ -9,6 +9,7 @@ const FOOTER_LINKS = [
   { label: 'Projects', href: '#projects' },
   { label: 'Toolkit', href: '#toolkit' },
   { label: 'Journey', href: '#journey' },
+  { label: 'Exploring', href: '#exploring' },
   { label: 'Terminal', href: '#terminal' },
   { label: 'Contact', href: '#contact' },
 ] as const;
