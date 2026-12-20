@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Menu, Moon, Sun, X } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { NAV_ITEMS, PROFILE } from '@/src/data/profile';
@@ -6,10 +6,18 @@ import { TusarMonogram } from '@/src/components/decor/EditorialMarks';
 import { EDITORIAL_EASE } from '@/src/components/motion/MotionPrimitives';
 import { useTheme } from '@/src/hooks/useTheme';
 
-export function Navbar({ ready = true }: { ready?: boolean }) {
+interface NavbarProps {
+  ready?: boolean;
+  onLogoSecret?: (coords: { x: number; y: number }) => void;
+}
+
+export function Navbar({ ready = true, onLogoSecret }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeId, setActiveId] = useState<string>('home');
+  const [logoSpin, setLogoSpin] = useState(0);
+  const logoTapsRef = useRef<number[]>([]);
+  const logoWrapRef = useRef<HTMLAnchorElement>(null);
   const { theme, toggleTheme } = useTheme();
   const prefersReducedMotion = useReducedMotion();
 
@@ -84,15 +92,43 @@ export function Navbar({ ready = true }: { ready?: boolean }) {
       <div className="mx-auto flex max-w-[1160px] items-center justify-between gap-8 px-4 py-4 sm:px-6 lg:px-8">
         {/* LEFT: Custom TM Monogram + TUSAR MALLICK */}
         <a
+          ref={logoWrapRef}
           href="#home"
           onClick={(e) => {
             e.preventDefault();
+            const now = Date.now();
+            const recent = [...logoTapsRef.current, now].filter((ts) => now - ts < 2200);
+            logoTapsRef.current = recent;
+
+            if (recent.length >= 2 && recent.length < 5) {
+              setLogoSpin((deg) => deg + 90);
+            }
+
+            if (recent.length >= 5) {
+              logoTapsRef.current = [];
+              setLogoSpin((deg) => deg + 360);
+              if (onLogoSecret && logoWrapRef.current) {
+                const rect = logoWrapRef.current.getBoundingClientRect();
+                onLogoSecret({
+                  x: rect.left + 16,
+                  y: rect.top + rect.height / 2,
+                });
+              }
+              return;
+            }
+
             handleNavClick('#home');
           }}
           className="group inline-flex items-center gap-3 text-[var(--text-primary)] whitespace-nowrap shrink-0"
           aria-label={`${PROFILE.name} — Home`}
         >
-          <TusarMonogram className="h-7 w-7 text-[var(--text-primary)] transition-all duration-300 ease-out group-hover:scale-105 group-hover:drop-shadow-[0_0_12px_rgba(232,209,188,0.52)] sm:h-[30px] sm:w-[30px]" />
+          <motion.span
+            animate={prefersReducedMotion ? undefined : { rotate: logoSpin }}
+            transition={{ type: 'spring', stiffness: 280, damping: 20 }}
+            className="inline-flex shrink-0"
+          >
+            <TusarMonogram className="h-7 w-7 text-[var(--text-primary)] transition-all duration-300 ease-out group-hover:scale-105 group-hover:drop-shadow-[0_0_12px_rgba(232,209,188,0.52)] sm:h-[30px] sm:w-[30px]" />
+          </motion.span>
           <span className="text-[11px] font-medium tracking-[0.22em] uppercase transition-all duration-300 group-hover:text-[var(--accent-crimson)] dark:group-hover:text-[#F7E8D2] dark:group-hover:drop-shadow-[0_0_8px_rgba(232,209,188,0.32)] sm:text-xs">
             {PROFILE.name}
           </span>

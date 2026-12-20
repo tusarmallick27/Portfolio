@@ -1,535 +1,434 @@
-import { useEffect, useRef } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { motion, useReducedMotion } from 'motion/react';
-import { FourPointStar } from '@/src/components/decor/EditorialMarks';
+import { useMemo, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { FourPointStar, TusarMonogram } from '@/src/components/decor/EditorialMarks';
 import { TechIcon } from '@/src/components/decor/TechIcons';
 import { EDITORIAL_EASE } from '@/src/components/motion/MotionPrimitives';
 import {
   AnimatedHairline,
-  CHOREOGRAPHY,
   SplitWordsReveal,
-  ensureScrollTrigger,
-  prefersReducedMotion as checkReducedMotion,
 } from '@/src/components/motion/ScrollChoreography';
-import { TOOL_CATEGORIES, type ToolIconKey } from '@/src/data/about';
+import {
+  TOOLKIT_CATEGORIES,
+  TOOLKIT_EDGES,
+  TOOLKIT_META,
+  TOOLKIT_NODES,
+  type ToolkitCategoryId,
+  type ToolkitNode,
+} from '@/src/data/toolkit';
 
-interface ToolVisualTheme {
-  rimStyle: string;
-  ambientGlow: string;
-  sweepGradient: string;
-  hoverShadowClass: string;
-}
-
-const TOOL_SHOWCASE_THEMES: Record<ToolIconKey, ToolVisualTheme> = {
-  c: {
-    rimStyle:
-      'linear-gradient(135deg, rgba(92,107,192,0.34) 0%, rgba(165,42,69,0.22) 55%, rgba(92,107,192,0.16) 100%)',
-    ambientGlow:
-      'radial-gradient(circle at 18% 50%, rgba(92,107,192,0.16) 0%, transparent 68%)',
-    sweepGradient:
-      'linear-gradient(108deg, transparent 22%, rgba(165,180,252,0.18) 50%, transparent 78%)',
-    hoverShadowClass: 'hover:shadow-[0_12px_26px_-10px_rgba(57,73,171,0.28)]',
-  },
-  cpp: {
-    rimStyle:
-      'linear-gradient(135deg, rgba(56,189,248,0.32) 0%, rgba(165,42,69,0.22) 55%, rgba(0,122,204,0.16) 100%)',
-    ambientGlow:
-      'radial-gradient(circle at 18% 50%, rgba(0,122,204,0.16) 0%, transparent 68%)',
-    sweepGradient:
-      'linear-gradient(108deg, transparent 22%, rgba(125,211,252,0.18) 50%, transparent 78%)',
-    hoverShadowClass: 'hover:shadow-[0_12px_26px_-10px_rgba(0,102,184,0.28)]',
-  },
-  python: {
-    rimStyle:
-      'linear-gradient(135deg, rgba(251,191,36,0.32) 0%, rgba(55,118,171,0.26) 55%, rgba(251,191,36,0.16) 100%)',
-    ambientGlow:
-      'radial-gradient(circle at 18% 50%, rgba(251,191,36,0.14) 0%, rgba(55,118,171,0.09) 45%, transparent 72%)',
-    sweepGradient:
-      'linear-gradient(108deg, transparent 22%, rgba(253,230,138,0.18) 50%, transparent 78%)',
-    hoverShadowClass: 'hover:shadow-[0_12px_26px_-10px_rgba(217,119,6,0.24)]',
-  },
-  java: {
-    rimStyle:
-      'linear-gradient(135deg, rgba(234,45,46,0.34) 0%, rgba(83,130,161,0.24) 55%, rgba(234,45,46,0.16) 100%)',
-    ambientGlow:
-      'radial-gradient(circle at 18% 50%, rgba(234,45,46,0.15) 0%, transparent 68%)',
-    sweepGradient:
-      'linear-gradient(108deg, transparent 22%, rgba(252,165,165,0.18) 50%, transparent 78%)',
-    hoverShadowClass: 'hover:shadow-[0_12px_26px_-10px_rgba(220,38,38,0.24)]',
-  },
-  javascript: {
-    rimStyle:
-      'linear-gradient(135deg, rgba(234,179,8,0.34) 0%, rgba(165,42,69,0.24) 55%, rgba(234,179,8,0.16) 100%)',
-    ambientGlow:
-      'radial-gradient(circle at 18% 50%, rgba(234,179,8,0.14) 0%, transparent 68%)',
-    sweepGradient:
-      'linear-gradient(108deg, transparent 22%, rgba(254,240,138,0.18) 50%, transparent 78%)',
-    hoverShadowClass: 'hover:shadow-[0_12px_26px_-10px_rgba(202,138,4,0.22)]',
-  },
-  html: {
-    rimStyle:
-      'linear-gradient(135deg, rgba(227,79,38,0.34) 0%, rgba(165,42,69,0.24) 55%, rgba(227,79,38,0.16) 100%)',
-    ambientGlow:
-      'radial-gradient(circle at 18% 50%, rgba(227,79,38,0.16) 0%, transparent 68%)',
-    sweepGradient:
-      'linear-gradient(108deg, transparent 22%, rgba(253,186,116,0.18) 50%, transparent 78%)',
-    hoverShadowClass: 'hover:shadow-[0_12px_26px_-10px_rgba(227,79,38,0.26)]',
-  },
-  css: {
-    rimStyle:
-      'linear-gradient(135deg, rgba(56,189,248,0.34) 0%, rgba(21,114,182,0.22) 55%, rgba(56,189,248,0.16) 100%)',
-    ambientGlow:
-      'radial-gradient(circle at 18% 50%, rgba(56,189,248,0.14) 0%, transparent 68%)',
-    sweepGradient:
-      'linear-gradient(108deg, transparent 22%, rgba(186,230,253,0.18) 50%, transparent 78%)',
-    hoverShadowClass: 'hover:shadow-[0_12px_26px_-10px_rgba(21,114,182,0.28)]',
-  },
-  react: {
-    rimStyle:
-      'linear-gradient(135deg, rgba(103,232,249,0.32) 0%, rgba(165,42,69,0.22) 55%, rgba(103,232,249,0.16) 100%)',
-    ambientGlow:
-      'radial-gradient(circle at 18% 50%, rgba(103,232,249,0.14) 0%, transparent 68%)',
-    sweepGradient:
-      'linear-gradient(108deg, transparent 22%, rgba(165,243,252,0.18) 50%, transparent 78%)',
-    hoverShadowClass: 'hover:shadow-[0_12px_26px_-10px_rgba(8,145,178,0.26)]',
-  },
-  mysql: {
-    rimStyle:
-      'linear-gradient(135deg, rgba(56,189,248,0.32) 0%, rgba(242,145,17,0.22) 55%, rgba(0,117,143,0.18) 100%)',
-    ambientGlow:
-      'radial-gradient(circle at 18% 50%, rgba(0,166,206,0.14) 0%, rgba(242,145,17,0.08) 48%, transparent 72%)',
-    sweepGradient:
-      'linear-gradient(108deg, transparent 22%, rgba(186,230,253,0.18) 50%, transparent 78%)',
-    hoverShadowClass: 'hover:shadow-[0_12px_26px_-10px_rgba(0,117,143,0.28)]',
-  },
-  supabase: {
-    rimStyle:
-      'linear-gradient(135deg, rgba(62,207,142,0.34) 0%, rgba(16,185,129,0.2) 55%, rgba(62,207,142,0.16) 100%)',
-    ambientGlow:
-      'radial-gradient(circle at 18% 50%, rgba(62,207,142,0.15) 0%, transparent 68%)',
-    sweepGradient:
-      'linear-gradient(108deg, transparent 22%, rgba(167,243,208,0.18) 50%, transparent 78%)',
-    hoverShadowClass: 'hover:shadow-[0_12px_26px_-10px_rgba(16,185,129,0.26)]',
-  },
-  git: {
-    rimStyle:
-      'linear-gradient(135deg, rgba(240,80,50,0.34) 0%, rgba(165,42,69,0.24) 55%, rgba(240,80,50,0.16) 100%)',
-    ambientGlow:
-      'radial-gradient(circle at 18% 50%, rgba(240,80,50,0.16) 0%, transparent 68%)',
-    sweepGradient:
-      'linear-gradient(108deg, transparent 22%, rgba(254,202,202,0.18) 50%, transparent 78%)',
-    hoverShadowClass: 'hover:shadow-[0_12px_26px_-10px_rgba(240,80,50,0.26)]',
-  },
-  github: {
-    rimStyle:
-      'linear-gradient(135deg, rgba(232,209,188,0.34) 0%, rgba(165,42,69,0.26) 55%, rgba(232,209,188,0.16) 100%)',
-    ambientGlow:
-      'radial-gradient(circle at 18% 50%, rgba(232,209,188,0.12) 0%, transparent 68%)',
-    sweepGradient:
-      'linear-gradient(108deg, transparent 22%, rgba(232,209,188,0.18) 50%, transparent 78%)',
-    hoverShadowClass: 'hover:shadow-[0_12px_26px_-10px_rgba(232,209,188,0.18)]',
-  },
-  vscode: {
-    rimStyle:
-      'linear-gradient(135deg, rgba(56,189,248,0.34) 0%, rgba(0,122,204,0.22) 55%, rgba(56,189,248,0.16) 100%)',
-    ambientGlow:
-      'radial-gradient(circle at 18% 50%, rgba(41,168,255,0.15) 0%, transparent 68%)',
-    sweepGradient:
-      'linear-gradient(108deg, transparent 22%, rgba(186,230,253,0.18) 50%, transparent 78%)',
-    hoverShadowClass: 'hover:shadow-[0_12px_26px_-10px_rgba(0,122,204,0.28)]',
-  },
-  vercel: {
-    rimStyle:
-      'linear-gradient(135deg, rgba(232,209,188,0.34) 0%, rgba(165,42,69,0.26) 55%, rgba(232,209,188,0.16) 100%)',
-    ambientGlow:
-      'radial-gradient(circle at 18% 50%, rgba(232,209,188,0.12) 0%, transparent 68%)',
-    sweepGradient:
-      'linear-gradient(108deg, transparent 22%, rgba(255,255,255,0.16) 50%, transparent 78%)',
-    hoverShadowClass: 'hover:shadow-[0_12px_26px_-10px_rgba(232,209,188,0.18)]',
-  },
-  aistudio: {
-    rimStyle:
-      'linear-gradient(135deg, rgba(96,165,250,0.34) 0%, rgba(167,139,250,0.24) 55%, rgba(56,189,248,0.18) 100%)',
-    ambientGlow:
-      'radial-gradient(circle at 18% 50%, rgba(96,165,250,0.15) 0%, rgba(167,139,250,0.09) 48%, transparent 72%)',
-    sweepGradient:
-      'linear-gradient(108deg, transparent 22%, rgba(191,219,254,0.18) 50%, transparent 78%)',
-    hoverShadowClass: 'hover:shadow-[0_12px_26px_-10px_rgba(66,133,244,0.26)]',
-  },
-  antigravity: {
-    rimStyle:
-      'linear-gradient(135deg, rgba(217,72,101,0.38) 0%, rgba(232,209,188,0.22) 55%, rgba(165,42,69,0.24) 100%)',
-    ambientGlow:
-      'radial-gradient(circle at 18% 50%, rgba(217,72,101,0.17) 0%, transparent 68%)',
-    sweepGradient:
-      'linear-gradient(108deg, transparent 22%, rgba(244,114,182,0.18) 50%, transparent 78%)',
-    hoverShadowClass: 'hover:shadow-[0_12px_26px_-10px_rgba(196,59,87,0.3)]',
-  },
-  ai: {
-    rimStyle:
-      'linear-gradient(135deg, rgba(198,59,89,0.38) 0%, rgba(232,209,188,0.2) 55%, rgba(165,42,69,0.22) 100%)',
-    ambientGlow:
-      'radial-gradient(circle at 18% 50%, rgba(198,59,89,0.17) 0%, transparent 68%)',
-    sweepGradient:
-      'linear-gradient(108deg, transparent 22%, rgba(240,155,169,0.18) 50%, transparent 78%)',
-    hoverShadowClass: 'hover:shadow-[0_12px_26px_-10px_rgba(198,59,89,0.28)]',
-  },
-  uiux: {
-    rimStyle:
-      'linear-gradient(135deg, rgba(244,114,182,0.34) 0%, rgba(165,42,69,0.24) 55%, rgba(232,121,249,0.18) 100%)',
-    ambientGlow:
-      'radial-gradient(circle at 18% 50%, rgba(244,114,182,0.15) 0%, transparent 68%)',
-    sweepGradient:
-      'linear-gradient(108deg, transparent 22%, rgba(251,207,232,0.18) 50%, transparent 78%)',
-    hoverShadowClass: 'hover:shadow-[0_12px_26px_-10px_rgba(219,39,119,0.24)]',
-  },
-  product: {
-    rimStyle:
-      'linear-gradient(135deg, rgba(251,191,36,0.34) 0%, rgba(165,42,69,0.24) 55%, rgba(251,191,36,0.16) 100%)',
-    ambientGlow:
-      'radial-gradient(circle at 18% 50%, rgba(251,191,36,0.14) 0%, transparent 68%)',
-    sweepGradient:
-      'linear-gradient(108deg, transparent 22%, rgba(253,230,138,0.18) 50%, transparent 78%)',
-    hoverShadowClass: 'hover:shadow-[0_12px_26px_-10px_rgba(217,119,6,0.24)]',
-  },
-};
+const AMBIENT_PARTICLES = [
+  { cx: 14, cy: 19, r: 1.1, delay: 0 },
+  { cx: 31, cy: 12, r: 0.9, delay: 1.2 },
+  { cx: 48, cy: 9, r: 1.2, delay: 0.5 },
+  { cx: 64, cy: 14, r: 0.85, delay: 2.0 },
+  { cx: 88, cy: 18, r: 1.1, delay: 0.9 },
+  { cx: 92, cy: 44, r: 0.9, delay: 1.6 },
+  { cx: 8, cy: 66, r: 1.0, delay: 0.4 },
+  { cx: 22, cy: 88, r: 1.1, delay: 1.8 },
+  { cx: 42, cy: 91, r: 0.9, delay: 2.4 },
+  { cx: 74, cy: 89, r: 1.2, delay: 1.1 },
+  { cx: 91, cy: 70, r: 0.9, delay: 0.2 },
+  { cx: 6, cy: 41, r: 0.85, delay: 1.5 },
+];
 
 export function ToolsShowcase() {
   const prefersReduced = useReducedMotion();
-  const containerRef = useRef<HTMLDivElement>(null);
+  const [selectedCategory, setSelectedCategory] =
+    useState<ToolkitCategoryId>('all');
+  const [pinnedNodeId, setPinnedNodeId] = useState<string>('react');
+  const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
 
-  useEffect(() => {
-    ensureScrollTrigger();
-    const root = containerRef.current;
-    if (!root || checkReducedMotion()) return;
-
-    const categoryBlocks = Array.from(
-      root.querySelectorAll<HTMLElement>('[data-tool-category]')
-    );
-    if (categoryBlocks.length === 0) return;
-
-    const mm = gsap.matchMedia();
-
-    const setupToolsChoreography = (isDesktop: boolean) => {
-      const revealed = new WeakSet<HTMLElement>();
-      const triggers: ScrollTrigger[] = [];
-
-      const atmos = root.querySelector<HTMLElement>('[data-tool-atmos]');
-      if (atmos) {
-        gsap.fromTo(
-          atmos,
-          { yPercent: -10 },
-          {
-            yPercent: 22,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: root,
-              start: 'top bottom',
-              end: 'bottom top',
-              scrub: 0.9,
-            },
-          }
-        );
-      }
-
-      categoryBlocks.forEach((block) => {
-        const label = block.querySelector<HTMLElement>('[data-tool-cat-label]');
-        const line = block.querySelector<HTMLElement>('[data-tool-cat-line]');
-        const boxes = Array.from(
-          block.querySelectorAll<HTMLElement>('[data-tool-box]')
-        );
-        const icons = Array.from(
-          block.querySelectorAll<HTMLElement>('[data-tool-icon]')
-        );
-
-        if (label) {
-          gsap.set(label, { x: -12, opacity: 0 });
-        }
-        if (line) {
-          gsap.set(line, { scaleX: 0, transformOrigin: 'left center' });
-        }
-
-        boxes.forEach((box, idx) => {
-          gsap.set(box, {
-            opacity: 0,
-            y: isDesktop ? 22 : 16,
-            rotateX: isDesktop ? 12 : 0,
-            rotateY: isDesktop ? (idx % 2 === 0 ? -7 : 7) : 0,
-            scale: isDesktop ? 0.93 : 0.97,
-            transformPerspective: CHOREOGRAPHY.perspective,
-            transformOrigin: 'center center',
-          });
-        });
-
-        icons.forEach((icon) => {
-          gsap.set(icon, {
-            opacity: 0,
-            scale: 0.56,
-            rotate: isDesktop ? -14 : 0,
-          });
-        });
-      });
-
-      const animateCategories = (batch: Element[]) => {
-        const pending = batch.filter(
-          (el): el is HTMLElement =>
-            el instanceof HTMLElement && !revealed.has(el)
-        );
-        if (pending.length === 0) return;
-
-        const master = gsap.timeline();
-
-        pending.forEach((block, blockOffsetIdx) => {
-          revealed.add(block);
-          const baseDelay = blockOffsetIdx * (isDesktop ? 0.09 : 0.06);
-
-          const label = block.querySelector<HTMLElement>('[data-tool-cat-label]');
-          const line = block.querySelector<HTMLElement>('[data-tool-cat-line]');
-          const boxes = Array.from(
-            block.querySelectorAll<HTMLElement>('[data-tool-box]')
-          );
-          const icons = Array.from(
-            block.querySelectorAll<HTMLElement>('[data-tool-icon]')
-          );
-
-          if (label) {
-            master.to(
-              label,
-              {
-                x: 0,
-                opacity: 1,
-                duration: 0.5,
-                ease: CHOREOGRAPHY.easeOut,
-                clearProps: 'transform,opacity',
-              },
-              baseDelay
-            );
-          }
-
-          if (line) {
-            master.to(
-              line,
-              {
-                scaleX: 1,
-                duration: 0.65,
-                ease: CHOREOGRAPHY.easeInOut,
-                clearProps: 'transform',
-              },
-              baseDelay + 0.04
-            );
-          }
-
-          if (boxes.length > 0) {
-            master.to(
-              boxes,
-              {
-                opacity: 1,
-                y: 0,
-                rotateX: 0,
-                rotateY: 0,
-                scale: 1,
-                duration: isDesktop ? 0.68 : 0.52,
-                stagger: isDesktop ? 0.06 : 0.045,
-                ease: CHOREOGRAPHY.easeOut,
-                clearProps: 'transform,opacity',
-              },
-              baseDelay + 0.08
-            );
-          }
-
-          if (icons.length > 0) {
-            master.to(
-              icons,
-              {
-                opacity: 1,
-                scale: 1,
-                rotate: 0,
-                duration: isDesktop ? 0.58 : 0.45,
-                stagger: isDesktop ? 0.06 : 0.045,
-                ease: CHOREOGRAPHY.easeSpring,
-                clearProps: 'transform,opacity',
-              },
-              baseDelay + 0.18
-            );
-          }
-        });
-      };
-
-      const created = ScrollTrigger.batch(categoryBlocks, {
-        start: isDesktop ? 'top 87%' : 'top 90%',
-        onEnter: (batch) => animateCategories(batch),
-        onEnterBack: (batch) => animateCategories(batch),
-      });
-      triggers.push(...created);
-
-      return () => {
-        triggers.forEach((st) => st.kill());
-      };
-    };
-
-    mm.add('(min-width: 1024px)', () => setupToolsChoreography(true), root);
-    mm.add('(max-width: 1023px)', () => setupToolsChoreography(false), root);
-
-    return () => {
-      mm.revert();
-    };
+  const nodeMap = useMemo(() => {
+    const map = new Map<string, ToolkitNode>();
+    TOOLKIT_NODES.forEach((node) => map.set(node.id, node));
+    return map;
   }, []);
 
-  let runningIndex = 0;
+  const activeNodeId = hoveredNodeId ?? pinnedNodeId;
+  const activeNode = nodeMap.get(activeNodeId) ?? TOOLKIT_NODES[0];
+
+  const isNodeInCategory = (node: ToolkitNode) =>
+    selectedCategory === 'all' || node.category === selectedCategory;
+
+  const isNodeRelatedToActive = (node: ToolkitNode) =>
+    activeNode.id === node.id || activeNode.related.includes(node.id);
+
+  const handleCategoryChange = (categoryId: ToolkitCategoryId) => {
+    setSelectedCategory(categoryId);
+    if (categoryId === 'all') return;
+    const current = nodeMap.get(pinnedNodeId);
+    if (!current || current.category !== categoryId) {
+      const firstInCategory = TOOLKIT_NODES.find(
+        (item) => item.category === categoryId
+      );
+      if (firstInCategory) {
+        setPinnedNodeId(firstInCategory.id);
+      }
+    }
+  };
+
+  const handleSelectNode = (node: ToolkitNode) => {
+    setPinnedNodeId(node.id);
+    if (selectedCategory !== 'all' && node.category !== selectedCategory) {
+      setSelectedCategory('all');
+    }
+  };
+
+  const filteredMobileNodes = useMemo(
+    () =>
+      selectedCategory === 'all'
+        ? TOOLKIT_NODES
+        : TOOLKIT_NODES.filter((item) => item.category === selectedCategory),
+    [selectedCategory]
+  );
 
   return (
     <div
-      ref={containerRef}
-      className="relative overflow-hidden p-5 sm:p-8 lg:col-span-6 dark:bg-[radial-gradient(ellipse_85%_65%_at_76%_14%,rgba(165,42,69,0.2)_0%,rgba(38,8,15,0.45)_46%,rgba(8,4,5,0.96)_100%)]"
+      id="toolkit"
+      className="relative w-full overflow-hidden border-t border-[var(--border-hairline)] p-5 sm:p-8 lg:p-10 dark:bg-[radial-gradient(ellipse_78%_58%_at_50%_40%,rgba(44,84,66,0.16)_0%,rgba(13,16,15,0.94)_58%,#080505_100%)]"
     >
-      {/* Subtle burgundy corner atmosphere synced to scroll */}
-      <div
-        data-tool-atmos
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-20 -right-20 h-64 w-64 rounded-full bg-[radial-gradient(circle,rgba(165,42,69,0.16)_0%,transparent_70%)] blur-2xl will-change-transform"
-      />
+      {/* Editorial Section Header */}
+      <div className="mb-6 sm:mb-8">
+        <div className="flex flex-col justify-between gap-4 pb-5 lg:flex-row lg:items-end">
+          <div className="max-w-2xl space-y-2.5">
+            <div className="flex items-center gap-2.5">
+              <span className="font-mono-label text-[10.5px] font-medium tracking-[0.22em] text-[#2E5D49] uppercase dark:text-[#89BFA5]">
+                {TOOLKIT_META.eyebrow}
+              </span>
+              <FourPointStar className="h-3 w-3 shrink-0 text-[#B89B6E] dark:text-[#E8D5B7]" />
+            </div>
 
-      {/* Editorial Serif Champagne Heading */}
-      <div className="relative mb-7">
-        <div className="flex items-center justify-between gap-3 pb-3.5">
-          <div className="flex items-center gap-3">
             <SplitWordsReveal
               as="h2"
-              stagger={0.06}
+              stagger={0.055}
               start="top 88%"
               segments={[
                 {
-                  text: 'Tools I Use',
+                  text: TOOLKIT_META.heading,
                   className:
-                    'text-[#24090F] dark:bg-gradient-to-r dark:from-[#FAF0E6] dark:via-[#E8D1BC] dark:to-[#C8A48A] dark:bg-clip-text dark:text-transparent',
+                    'text-[#151E19] dark:bg-gradient-to-r dark:from-[#FBF3E6] dark:via-[#E8D5B7] dark:to-[#9BC2B0] dark:bg-clip-text dark:text-transparent',
                 },
               ]}
-              className="font-editorial-serif text-[30px] leading-[1.06] font-semibold tracking-[-0.015em] sm:text-[36px]"
+              className="font-editorial-serif text-[32px] leading-[1.04] font-semibold tracking-[-0.015em] sm:text-[42px]"
             />
-            <FourPointStar className="h-3.5 w-3.5 shrink-0 text-[var(--accent-crimson-bright)] drop-shadow-[0_0_8px_rgba(232,209,188,0.35)]" />
+
+            <p className="font-sans-ui text-[14px] leading-[1.7] text-[var(--text-muted)] sm:text-[15px]">
+              {TOOLKIT_META.subtitle}
+            </p>
           </div>
+
+          <p className="font-mono-label text-[10.5px] tracking-[0.16em] text-[var(--text-subtle)] uppercase">
+            Hover, focus or tap any node to trace connections
+          </p>
         </div>
         <AnimatedHairline />
       </div>
 
-      {/* Categorized Layered Dark Burgundy Technology Plaques */}
-      <div className="relative space-y-6">
-        {TOOL_CATEGORIES.map((category) => (
-          <div key={category.id} data-tool-category>
-            <div className="mb-3 flex items-center gap-3">
-              <h3
-                data-tool-cat-label
-                className="font-mono-label shrink-0 text-[10.5px] font-medium tracking-[0.2em] text-[var(--accent-crimson-bright)] uppercase"
-              >
-                {category.label}
-              </h3>
-              <span
-                data-tool-cat-line
-                aria-hidden="true"
-                className="block h-px flex-1 bg-gradient-to-r from-[var(--border-strong)]/60 to-transparent"
-              />
-            </div>
+      {/* Category Filter Bar */}
+      <div
+        role="group"
+        aria-label="Filter technology universe by category"
+        className="mb-6 flex flex-wrap items-center gap-2"
+      >
+        {TOOLKIT_CATEGORIES.map((category) => {
+          const isActive = selectedCategory === category.id;
+          const count =
+            category.id === 'all'
+              ? TOOLKIT_NODES.length
+              : TOOLKIT_NODES.filter((n) => n.category === category.id).length;
 
-            <div
-              className="grid grid-cols-1 gap-3 sm:grid-cols-2"
-              style={{ perspective: 900 }}
+          return (
+            <button
+              key={category.id}
+              type="button"
+              onClick={() => handleCategoryChange(category.id)}
+              aria-pressed={isActive}
+              className={`font-mono-label inline-flex min-h-[40px] items-center gap-2 rounded-[6px] border px-3.5 py-2 text-[10.5px] font-medium tracking-[0.14em] uppercase transition-all duration-200 whitespace-nowrap cursor-pointer ${
+                isActive
+                  ? 'border-[#2E5D49] bg-[#1C3A2E] text-[#F5EFE6] shadow-[0_6px_18px_-8px_rgba(46,93,73,0.45)] dark:border-[#89BFA5]/70 dark:bg-[#193026] dark:text-[#F5EFE6]'
+                  : 'border-[var(--border-hairline)] bg-[var(--bg-surface)]/80 text-[var(--text-muted)] hover:border-[#2E5D49]/50 hover:text-[var(--text-primary)] dark:border-[#E8D5B7]/14 dark:bg-[#111614]/80 dark:text-[#B5C0BA] dark:hover:border-[#89BFA5]/50 dark:hover:text-[#E8D5B7]'
+              }`}
             >
-              {category.items.map((tool) => {
-                const idx = runningIndex++;
-                const theme = TOOL_SHOWCASE_THEMES[tool.icon];
-                const floatDuration = 3.8 + (idx % 3) * 0.55;
-                const floatDelay = (idx % 5) * 0.3;
+              <span>{category.label}</span>
+              <span
+                className={`text-[10px] ${
+                  isActive ? 'text-[#E8D5B7]' : 'text-[var(--text-subtle)]'
+                }`}
+              >
+                {String(count).padStart(2, '0')}
+              </span>
+            </button>
+          );
+        })}
+      </div>
 
-                return (
-                  <div key={tool.name} data-tool-box className="h-full">
-                    <motion.div
-                      whileHover={
-                        prefersReduced
-                          ? undefined
-                          : { y: -4, rotateX: 4, rotateY: -4, scale: 1.015 }
-                      }
-                      transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
-                      className={`group relative h-full rounded-[8px] p-[1px] transition-shadow duration-300 shadow-[0_10px_22px_-10px_rgba(36,9,15,0.14)] dark:shadow-[0_14px_28px_-12px_rgba(0,0,0,0.85)] ${theme.hoverShadowClass}`}
-                    >
-                      {/* Fine per-tech gradient border */}
-                      <div
-                        aria-hidden="true"
-                        style={{ backgroundImage: theme.rimStyle }}
-                        className="pointer-events-none absolute inset-0 rounded-[8px] opacity-60 transition-opacity duration-300 group-hover:opacity-100"
-                      />
+      {/* DESKTOP INTERACTIVE CONSTELLATION / ORBIT STAGE (md+) */}
+      <div className="relative hidden overflow-hidden rounded-[12px] border border-[#24302A] bg-[#0B0E0D] shadow-[0_28px_72px_-24px_rgba(0,0,0,0.82),inset_0_1px_0_rgba(232,213,183,0.08)] md:block">
+        <div className="relative aspect-[16/10] min-h-[500px] w-full">
+          {/* Atmospheric Deep Forest & Champagne Nebulae */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_52%_58%_at_50%_46%,rgba(53,99,79,0.22)_0%,rgba(22,42,34,0.14)_40%,transparent_76%)]"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_36%_34%_at_50%_42%,rgba(232,213,183,0.09)_0%,transparent_70%)]"
+          />
 
-                      {/* Thin animated border light sweep */}
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 overflow-hidden rounded-[8px]"
-                      >
-                        {!prefersReduced && (
-                          <span
-                            style={{
-                              backgroundImage: theme.sweepGradient,
-                              animationDelay: `${(idx % 6) * 1.1}s`,
-                            }}
-                            className="animate-border-glide absolute -inset-y-6 left-0 w-1/3 opacity-35"
-                          />
-                        )}
-                        <span
-                          style={{ backgroundImage: theme.sweepGradient }}
-                          className="absolute -inset-y-6 -left-1/2 w-1/2 -translate-x-full skew-x-[-20deg] opacity-0 transition-all duration-700 ease-out group-hover:translate-x-[340%] group-hover:opacity-100"
-                        />
-                      </div>
+          {/* Orbital Geometry, Dust Particles & Dynamic Connection Lines */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
+            className="pointer-events-none absolute inset-0 h-full w-full"
+          >
+            {/* Three concentric subtle orbital rings */}
+            <ellipse
+              cx="50"
+              cy="49"
+              rx="18"
+              ry="20"
+              fill="none"
+              stroke="rgba(232,213,183,0.14)"
+              strokeWidth="0.18"
+              strokeDasharray="1.1 1.4"
+            />
+            <ellipse
+              cx="50"
+              cy="49"
+              rx="31"
+              ry="34"
+              fill="none"
+              stroke="rgba(137,191,165,0.16)"
+              strokeWidth="0.16"
+            />
+            <ellipse
+              cx="50"
+              cy="49"
+              rx="44"
+              ry="43"
+              fill="none"
+              stroke="rgba(232,213,183,0.1)"
+              strokeWidth="0.14"
+              strokeDasharray="0.9 1.6"
+            />
 
-                      {/* Layered dark burgundy satin surface */}
-                      <div className="relative flex h-full items-center gap-3.5 overflow-hidden rounded-[7px] bg-[var(--bg-surface-elevated)] px-4 py-3 dark:bg-[linear-gradient(155deg,#240810_0%,#120408_46%,#090305_100%)]">
-                        {/* Soft internal top specular hairline */}
-                        <span
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-[#E8D1BC]/25 to-transparent opacity-45 transition-opacity duration-300 group-hover:opacity-85"
-                        />
+            {/* Subtle drifting ambient particles */}
+            {AMBIENT_PARTICLES.map((p, idx) => (
+              <motion.circle
+                key={idx}
+                cx={p.cx}
+                cy={p.cy}
+                r={p.r * 0.25}
+                fill={idx % 2 === 0 ? '#E8D5B7' : '#89BFA5'}
+                animate={
+                  prefersReduced
+                    ? { opacity: 0.35 }
+                    : { opacity: [0.18, 0.72, 0.18] }
+                }
+                transition={{
+                  duration: 4.5 + (idx % 3) * 1.1,
+                  delay: p.delay,
+                  repeat: Infinity,
+                  ease: 'easeInOut',
+                }}
+              />
+            ))}
 
-                        {/* Restrained colored ambient glow */}
-                        <div
-                          aria-hidden="true"
-                          style={{ background: theme.ambientGlow }}
-                          className="pointer-events-none absolute inset-0 opacity-45 transition-opacity duration-300 group-hover:opacity-95"
-                        />
+            {/* Constellation Connection Edges */}
+            {TOOLKIT_EDGES.map((edge) => {
+              const source = nodeMap.get(edge.from);
+              const target = nodeMap.get(edge.to);
+              if (!source || !target) return null;
 
-                        {/* Independent Icon Reveal + Subtle Floating Motion */}
-                        <div data-tool-icon className="relative z-10 shrink-0">
-                          <motion.span
-                            animate={
-                              prefersReduced
-                                ? undefined
-                                : { y: [-1.5, 1.5, -1.5] }
-                            }
-                            transition={
-                              prefersReduced
-                                ? undefined
-                                : {
-                                    duration: floatDuration,
-                                    delay: floatDelay,
-                                    repeat: Infinity,
-                                    ease: 'easeInOut',
-                                  }
-                            }
-                            className="inline-flex transition-transform duration-300 ease-out group-hover:scale-110"
-                          >
-                            <TechIcon name={tool.icon} />
-                          </motion.span>
-                        </div>
+              const involvesActive =
+                edge.from === activeNode.id || edge.to === activeNode.id;
+              const bothInCategory =
+                selectedCategory === 'all' ||
+                (isNodeInCategory(source) && isNodeInCategory(target));
+              const eitherInCategory =
+                selectedCategory === 'all' ||
+                isNodeInCategory(source) ||
+                isNodeInCategory(target);
 
-                        {/* Clean Geometric Sans Technology Label */}
-                        <span className="font-sans-ui relative z-10 truncate text-[13px] font-medium tracking-[0.015em] text-[var(--text-primary)] transition-colors duration-200 group-hover:text-[#24090F] dark:group-hover:text-[#FAF0E6]">
-                          {tool.name}
-                        </span>
-                      </div>
-                    </motion.div>
-                  </div>
-                );
-              })}
-            </div>
+              const strokeColor = involvesActive
+                ? 'rgba(232,213,183,0.68)'
+                : bothInCategory
+                  ? 'rgba(137,191,165,0.2)'
+                  : 'rgba(137,191,165,0.06)';
+
+              return (
+                <line
+                  key={`${edge.from}-${edge.to}`}
+                  x1={source.x}
+                  y1={source.y}
+                  x2={target.x}
+                  y2={target.y}
+                  stroke={strokeColor}
+                  strokeWidth={involvesActive ? '0.32' : '0.16'}
+                  strokeOpacity={eitherInCategory ? 1 : 0.25}
+                  style={{ transition: 'stroke 240ms ease, stroke-width 240ms ease, stroke-opacity 240ms ease' }}
+                />
+              );
+            })}
+          </svg>
+
+          {/* Subtle Central Orbit Anchor */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-[49%] left-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-full border border-[#E8D5B7]/18 bg-[#0E1412]/80 shadow-[0_0_32px_rgba(83,128,107,0.2)]"
+          >
+            <TusarMonogram className="h-6 w-6 text-[#E8D5B7]/85" />
           </div>
-        ))}
+
+          {/* Interactive Technology Nodes */}
+          {TOOLKIT_NODES.map((node, idx) => {
+            const inCategory = isNodeInCategory(node);
+            const isSelected = activeNode.id === node.id;
+            const isRelated = isNodeRelatedToActive(node);
+            const isDimmed =
+              !inCategory && selectedCategory !== 'all'
+                ? true
+                : !isRelated && selectedCategory === 'all' && hoveredNodeId !== null;
+
+            return (
+              <motion.button
+                key={node.id}
+                type="button"
+                onClick={() => handleSelectNode(node)}
+                onMouseEnter={() => setHoveredNodeId(node.id)}
+                onMouseLeave={() => setHoveredNodeId(null)}
+                onFocus={() => setHoveredNodeId(node.id)}
+                onBlur={() => setHoveredNodeId(null)}
+                aria-pressed={pinnedNodeId === node.id}
+                aria-label={`${node.name} — ${node.categoryLabel}`}
+                initial={
+                  prefersReduced ? false : { opacity: 0, scale: 0.88 }
+                }
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{
+                  duration: 0.45,
+                  delay: prefersReduced ? 0 : idx * 0.025,
+                  ease: EDITORIAL_EASE,
+                }}
+                style={{
+                  left: `${node.x}%`,
+                  top: `${node.y}%`,
+                }}
+                className={`group absolute flex -translate-x-1/2 -translate-y-1/2 items-center gap-2 rounded-[8px] border px-2.5 py-1.5 backdrop-blur-xs transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#89BFA5] focus-visible:outline-offset-2 ${
+                  isSelected
+                    ? 'z-30 scale-[1.06] border-[#E8D5B7]/75 bg-[#16221D]/95 text-[#FAF3E6] shadow-[0_0_24px_rgba(232,213,183,0.22),0_10px_24px_-8px_rgba(0,0,0,0.85)]'
+                    : isRelated && inCategory
+                      ? 'z-20 border-[#89BFA5]/50 bg-[#121A17]/90 text-[#EAF0EC] shadow-[0_0_16px_rgba(137,191,165,0.16)]'
+                      : 'z-10 border-[#28332E] bg-[#0F1311]/86 text-[#CBD5CF] hover:border-[#89BFA5]/60 hover:text-[#FAF3E6]'
+                } ${isDimmed ? 'opacity-28' : 'opacity-100'}`}
+              >
+                <span className="scale-90">
+                  <TechIcon name={node.icon} />
+                </span>
+                <span className="font-sans-ui max-w-[138px] truncate text-[11.5px] font-medium whitespace-nowrap">
+                  {node.name}
+                </span>
+              </motion.button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* MOBILE / TABLET ACCESSIBLE INTERACTIVE NODE GRID (< md) */}
+      <div className="md:hidden">
+        <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+          {filteredMobileNodes.map((node) => {
+            const isSelected = activeNode.id === node.id;
+            return (
+              <button
+                key={node.id}
+                type="button"
+                onClick={() => handleSelectNode(node)}
+                aria-pressed={isSelected}
+                className={`flex min-h-[54px] w-full items-center gap-3 rounded-[8px] border px-3.5 py-2.5 text-left transition-colors duration-200 cursor-pointer ${
+                  isSelected
+                    ? 'border-[#89BFA5] bg-[#16261F] text-[#F5EFE6]'
+                    : 'border-[var(--border-hairline)] bg-[var(--bg-surface-elevated)] text-[var(--text-primary)] dark:border-[#27322D] dark:bg-[#101412] dark:text-[#D5DFD9]'
+                }`}
+              >
+                <TechIcon name={node.icon} />
+                <div className="min-w-0 flex-1">
+                  <p className="font-sans-ui truncate text-[13px] font-medium">
+                    {node.name}
+                  </p>
+                  <p className="font-mono-label truncate text-[9.5px] tracking-[0.14em] text-[var(--text-subtle)] uppercase dark:text-[#8DA096]">
+                    {node.categoryLabel}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ACTIVE NODE INFORMATION PANEL (Accessible keyboard/hover/touch readout) */}
+      <div className="mt-5 overflow-hidden rounded-[10px] border border-[#1E3B2F]/20 bg-[var(--bg-surface-elevated)] p-5 sm:p-6 dark:border-[#E8D5B7]/16 dark:bg-[linear-gradient(145deg,#141A17_0%,#0D100F_100%)]">
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={activeNode.id}
+            initial={prefersReduced ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReduced ? undefined : { opacity: 0, y: -4 }}
+            transition={{ duration: 0.2, ease: EDITORIAL_EASE }}
+            className="flex flex-col justify-between gap-5 lg:flex-row lg:items-center"
+          >
+            <div className="flex items-start gap-4">
+              <div className="shrink-0 pt-0.5">
+                <TechIcon name={activeNode.icon} />
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                  <h3 className="font-editorial-serif text-[24px] leading-none font-semibold text-[var(--text-primary)] dark:text-[#FAF3E6]">
+                    {activeNode.name}
+                  </h3>
+                  <span aria-hidden="true" className="text-[var(--border-strong)]">
+                    ·
+                  </span>
+                  <span className="font-mono-label text-[10px] font-medium tracking-[0.18em] text-[#2E5D49] uppercase dark:text-[#89BFA5]">
+                    {activeNode.categoryLabel}
+                  </span>
+                </div>
+
+                <p className="font-sans-ui max-w-2xl text-[13.5px] leading-[1.65] text-[var(--text-muted)] dark:text-[#BCC7C0]">
+                  {activeNode.note}
+                </p>
+              </div>
+            </div>
+
+            {/* Related Constellation Links */}
+            {activeNode.related.length > 0 && (
+              <div className="shrink-0 border-t border-[var(--border-hairline)] pt-4 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-6 dark:border-[#E8D5B7]/12">
+                <p className="font-mono-label mb-2 text-[9.5px] font-medium tracking-[0.18em] text-[var(--text-subtle)] uppercase">
+                  Connected Nodes
+                </p>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {activeNode.related.map((relId) => {
+                    const relNode = nodeMap.get(relId);
+                    if (!relNode) return null;
+                    return (
+                      <button
+                        key={relId}
+                        type="button"
+                        onClick={() => handleSelectNode(relNode)}
+                        className="font-mono-label inline-flex min-h-[32px] items-center rounded-[4px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 text-[10px] tracking-[0.08em] text-[var(--text-muted)] transition-colors duration-150 hover:border-[#2E5D49] hover:text-[var(--text-primary)] dark:border-[#2A3630] dark:bg-[#0D100F] dark:text-[#B9C5BE] dark:hover:border-[#89BFA5] dark:hover:text-[#E8D5B7] cursor-pointer"
+                      >
+                        {relNode.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );

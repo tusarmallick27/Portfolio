@@ -8,14 +8,14 @@ export function ProcessAndToolsSection() {
   return (
     <section
       id="process"
-      aria-label="Development Process and Tools"
+      aria-label="Development Process and Digital Toolkit"
       className="border-t border-[var(--border-hairline)]"
     >
-      <div ref={sectionGridRef} className="grid grid-cols-1 lg:grid-cols-12">
-        {/* LEFT COLUMN — MY PROCESS (selectively pinned on desktop alongside Tools) */}
+      <div ref={sectionGridRef} className="flex flex-col">
+        {/* MY PROCESS */}
         <ProcessShowcase sectionGridRef={sectionGridRef} />
 
-        {/* RIGHT COLUMN — TOOLS I USE */}
+        {/* INTERACTIVE TECHNOLOGY UNIVERSE */}
         <ToolsShowcase />
       </div>
     </section>

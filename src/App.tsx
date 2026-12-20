@@ -18,6 +18,8 @@ import { SelectedProjectsSection } from '@/src/components/sections/SelectedProje
 import { ProcessAndToolsSection } from '@/src/components/sections/ProcessAndToolsSection';
 import { BeyondTheCodeSection } from '@/src/components/sections/BeyondTheCodeSection';
 import { AboutSection } from '@/src/components/sections/AboutSection';
+import { JourneyTimelineSection } from '@/src/components/sections/JourneyTimelineSection';
+import { DeveloperTerminalSection } from '@/src/components/sections/DeveloperTerminalSection';
 import { AchievementsSection } from '@/src/components/sections/AchievementsSection';
 import { KindWordsSection } from '@/src/components/sections/KindWordsSection';
 import { ContactSection } from '@/src/components/sections/ContactSection';
@@ -83,6 +85,8 @@ export default function App() {
           <ProcessAndToolsSection />
           <BeyondTheCodeSection />
           <AboutSection />
+          <JourneyTimelineSection />
+          <DeveloperTerminalSection />
           <AchievementsSection />
           <KindWordsSection />
           <ContactSection />

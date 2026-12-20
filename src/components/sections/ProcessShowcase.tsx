@@ -169,23 +169,8 @@ export function ProcessShowcase({ sectionGridRef }: ProcessShowcaseProps) {
           }
         });
 
-        // 2. Selective pinning (desktop only, zero spacing distortion) while scrolling adjacent Tools stack
-        if (gridEl && gridEl.offsetHeight > pinEl.offsetHeight + 48) {
-          const pinSt = ScrollTrigger.create({
-            trigger: pinEl,
-            start: 'top 84px',
-            end: () =>
-              `+=${Math.max(0, gridEl.offsetHeight - pinEl.offsetHeight - 40)}`,
-            pin: true,
-            pinSpacing: false,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-          });
-          activeTriggers.push(pinSt);
-        }
-
-        // 3. Scroll-drawn glowing timeline spine & progressive step illumination synced to full grid span
-        const scrollRangeTrigger = gridEl ?? timelineEl;
+        // 2. Scroll-drawn glowing timeline spine & progressive step illumination synced to Process steps
+        const scrollRangeTrigger = timelineEl;
 
         if (progressLineRef.current) {
           gsap.fromTo(
@@ -197,8 +182,8 @@ export function ProcessShowcase({ sectionGridRef }: ProcessShowcaseProps) {
               transformOrigin: 'top center',
               scrollTrigger: {
                 trigger: scrollRangeTrigger,
-                start: 'top 72%',
-                end: 'bottom 84%',
+                start: 'top 74%',
+                end: 'bottom 76%',
                 scrub: 0.65,
               },
             }
@@ -209,7 +194,7 @@ export function ProcessShowcase({ sectionGridRef }: ProcessShowcaseProps) {
           const focusSt = ScrollTrigger.create({
             trigger: scrollRangeTrigger,
             start: 'top 68%',
-            end: 'bottom 82%',
+            end: 'bottom 78%',
             onEnter: () => setActiveStep(0),
             onLeave: () => setActiveStep(stepNodes.length - 1),
             onLeaveBack: () => setActiveStep(-1),
@@ -437,7 +422,7 @@ export function ProcessShowcase({ sectionGridRef }: ProcessShowcaseProps) {
   return (
     <div
       ref={containerRef}
-      className="relative flex flex-col overflow-hidden border-b border-[var(--border-hairline)] p-5 sm:p-8 lg:col-span-6 lg:border-r lg:border-b-0 dark:bg-[radial-gradient(ellipse_85%_65%_at_18%_22%,rgba(165,42,69,0.16)_0%,rgba(38,8,15,0.38)_45%,rgba(8,4,5,0.94)_100%)]"
+      className="relative flex w-full flex-col overflow-hidden p-5 sm:p-8 lg:p-10 dark:bg-[radial-gradient(ellipse_85%_65%_at_18%_22%,rgba(165,42,69,0.16)_0%,rgba(38,8,15,0.38)_45%,rgba(8,4,5,0.94)_100%)]"
     >
       {/* Independent ambient decorative floral silhouettes */}
       <svg

@@ -1,617 +1,494 @@
-import { Fragment, useEffect, useRef, useState, type MouseEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import gsap from 'gsap';
 import {
+  AnimatePresence,
   motion,
-  useMotionTemplate,
-  useMotionValue,
   useReducedMotion,
-  useSpring,
 } from 'motion/react';
-import { Github, Linkedin, Mail, MapPin } from 'lucide-react';
-import { FourPointStar, TusarMonogram } from '@/src/components/decor/EditorialMarks';
+import {
+  ArrowUpRight,
+  Check,
+  Copy,
+  Github,
+  Linkedin,
+  Mail,
+  MapPin,
+} from 'lucide-react';
+import { FourPointStar } from '@/src/components/decor/EditorialMarks';
 import { EDITORIAL_EASE } from '@/src/components/motion/MotionPrimitives';
 import {
+  AnimatedHairline,
   CHOREOGRAPHY,
+  SplitWordsReveal,
   ensureScrollTrigger,
-  prefersReducedMotion,
+  prefersReducedMotion as checkReducedMotion,
 } from '@/src/components/motion/ScrollChoreography';
+import {
+  MagneticAnchor as MagneticLink,
+  MagneticButton,
+} from '@/src/components/motion/InteractionSystem';
 import { PROFILE } from '@/src/data/profile';
 
 export function ContactSection() {
-  const [portraitError, setPortraitError] = useState(false);
-  const sectionRef = useRef<HTMLElement>(null);
-  const magneticRef = useRef<HTMLAnchorElement>(null);
   const reducedMotion = useReducedMotion();
+  const sectionRef = useRef<HTMLElement>(null);
+  const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle');
+  const copyTimerRef = useRef<number | null>(null);
 
   const mailtoHref = `mailto:${PROFILE.email}?subject=${encodeURIComponent(
     'Project Inquiry — Portfolio'
   )}`;
 
-  // Subtle burgundy glow responding smoothly to pointer movement
-  const pointerX = useMotionValue(35);
-  const pointerY = useMotionValue(50);
-  const smoothPointerX = useSpring(pointerX, { stiffness: 110, damping: 24, mass: 0.6 });
-  const smoothPointerY = useSpring(pointerY, { stiffness: 110, damping: 24, mass: 0.6 });
-  const reactiveGlowBg = useMotionTemplate`radial-gradient(520px circle at ${smoothPointerX}% ${smoothPointerY}%, rgba(198, 59, 89, 0.24) 0%, rgba(145, 22, 48, 0.1) 42%, transparent 72%)`;
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
 
-  // Magnetic hover spring for SEND ME A MESSAGE button
-  const magX = useMotionValue(0);
-  const magY = useMotionValue(0);
-  const springMagX = useSpring(magX, { stiffness: 260, damping: 20, mass: 0.4 });
-  const springMagY = useSpring(magY, { stiffness: 260, damping: 20, mass: 0.4 });
-
-  const handleSectionMouseMove = (event: MouseEvent<HTMLElement>) => {
-    if (reducedMotion || !sectionRef.current) return;
-    if (typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches) {
-      return;
+  const handleCopyEmail = useCallback(async () => {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(PROFILE.email);
+      } else {
+        // Safe iframe fallback using off-screen textarea
+        const helper = document.createElement('textarea');
+        helper.value = PROFILE.email;
+        helper.setAttribute('readonly', '');
+        helper.style.position = 'fixed';
+        helper.style.opacity = '0';
+        helper.style.pointerEvents = 'none';
+        document.body.appendChild(helper);
+        helper.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(helper);
+        if (!ok) throw new Error('Copy command failed');
+      }
+      setCopyState('copied');
+    } catch {
+      setCopyState('error');
     }
-    const rect = sectionRef.current.getBoundingClientRect();
-    const px = ((event.clientX - rect.left) / rect.width) * 100;
-    const py = ((event.clientY - rect.top) / rect.height) * 100;
-    pointerX.set(Math.max(0, Math.min(100, px)));
-    pointerY.set(Math.max(0, Math.min(100, py)));
-  };
 
-  const handleButtonMouseMove = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (reducedMotion || !magneticRef.current) return;
-    if (typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches) {
-      return;
+    if (copyTimerRef.current !== null) {
+      window.clearTimeout(copyTimerRef.current);
     }
-    const rect = magneticRef.current.getBoundingClientRect();
-    const dx = (event.clientX - (rect.left + rect.width / 2)) * 0.24;
-    const dy = (event.clientY - (rect.top + rect.height / 2)) * 0.28;
-    magX.set(Math.max(-8, Math.min(8, dx)));
-    magY.set(Math.max(-6, Math.min(6, dy)));
-  };
-
-  const handleButtonMouseLeave = () => {
-    magX.set(0);
-    magY.set(0);
-  };
+    copyTimerRef.current = window.setTimeout(() => {
+      setCopyState('idle');
+    }, 2600);
+  }, []);
 
   useEffect(() => {
     ensureScrollTrigger();
     const section = sectionRef.current;
-    if (!section || prefersReducedMotion()) return;
+    if (!section || checkReducedMotion()) return;
 
-    const mm = gsap.matchMedia();
-
-    const setupContactChoreography = (isDesktop: boolean) => {
-      const sweep = section.querySelector<HTMLElement>('[data-contact-sweep]');
-      const boxes = section.querySelectorAll<HTMLElement>('[data-contact-box]');
-      const leftWords = section.querySelectorAll<HTMLElement>('[data-contact-word-left]');
-      const centerWords = section.querySelectorAll<HTMLElement>('[data-contact-word-center]');
-      const amazing = section.querySelector<HTMLElement>('[data-contact-amazing]');
-      const flourish = section.querySelector<HTMLElement>('[data-contact-flourish]');
-      const midItems = section.querySelectorAll<HTMLElement>('[data-contact-mid]');
-      const contactRows = section.querySelectorAll<HTMLElement>('[data-contact-row]');
-      const contactIcons = section.querySelectorAll<HTMLElement>('[data-contact-icon]');
-      const portrait = section.querySelector<HTMLElement>('[data-contact-portrait]');
-
-      // Scrubbed burgundy light sweep responding smoothly to scroll progression into finale
-      if (sweep) {
-        gsap.fromTo(
-          sweep,
-          { xPercent: -48, opacity: 0.2 },
-          {
-            xPercent: 48,
-            opacity: 0.9,
-            ease: 'none',
-            scrollTrigger: {
-              trigger: section,
-              start: 'top bottom',
-              end: 'bottom bottom',
-              scrub: 0.8,
-            },
-          }
-        );
+    const ctx = gsap.context(() => {
+      const cards = section.querySelectorAll<HTMLElement>('[data-contact-card]');
+      if (cards.length > 0) {
+        gsap.from(cards, {
+          y: 26,
+          opacity: 0,
+          duration: 0.72,
+          stagger: 0.1,
+          ease: CHOREOGRAPHY.easeOut,
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: section.querySelector('[data-contact-grid]'),
+            start: 'top 86%',
+            once: true,
+          },
+        });
       }
 
-      const master = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: isDesktop ? 'top 82%' : 'top 88%',
-          once: true,
-        },
-      });
-
-      // Staggered contact box entrances
-      if (boxes.length > 0) {
-        master.from(
-          boxes,
-          {
-            y: isDesktop ? 26 : 18,
-            rotateX: isDesktop ? 7 : 0,
-            scale: isDesktop ? 0.96 : 0.98,
-            opacity: 0,
-            transformPerspective: CHOREOGRAPHY.perspective,
-            duration: isDesktop ? 0.78 : 0.58,
-            stagger: isDesktop ? 0.13 : 0.09,
-            ease: CHOREOGRAPHY.easeOut,
-            clearProps: 'transform,opacity',
+      const closing = section.querySelector<HTMLElement>('[data-contact-closing]');
+      if (closing) {
+        gsap.from(closing, {
+          y: 28,
+          opacity: 0,
+          duration: 0.85,
+          ease: CHOREOGRAPHY.easeOut,
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: closing,
+            start: 'top 88%',
+            once: true,
           },
-          0
-        );
+        });
       }
+    }, section);
 
-      // Left box: Cinematic word-by-word serif headline reveal
-      if (leftWords.length > 0) {
-        master.from(
-          leftWords,
-          {
-            yPercent: 115,
-            opacity: 0,
-            duration: 0.62,
-            stagger: 0.055,
-            ease: CHOREOGRAPHY.easeOut,
-            clearProps: 'transform,opacity',
-          },
-          0.14
-        );
-      }
-
-      // Left box: Cursive "Amazing" left-to-right ink clip reveal
-      if (amazing) {
-        master.fromTo(
-          amazing,
-          {
-            clipPath: 'inset(0% 100% 0% 0%)',
-            x: -10,
-            opacity: 0.25,
-          },
-          {
-            clipPath: 'inset(0% 0% 0% 0%)',
-            x: 0,
-            opacity: 1,
-            duration: isDesktop ? 1.05 : 0.85,
-            ease: CHOREOGRAPHY.easeInOut,
-            clearProps: 'clipPath,transform,opacity',
-          },
-          0.3
-        );
-      }
-
-      if (flourish) {
-        master.from(
-          flourish,
-          {
-            scaleX: 0,
-            duration: 0.7,
-            ease: CHOREOGRAPHY.easeOut,
-            transformOrigin: 'left center',
-            clearProps: 'transform',
-          },
-          0.7
-        );
-      }
-
-      // Center box: Word-by-word condensed headline + copy & magnetic CTA settle
-      if (centerWords.length > 0) {
-        master.from(
-          centerWords,
-          {
-            yPercent: 115,
-            opacity: 0,
-            duration: 0.58,
-            stagger: 0.04,
-            ease: CHOREOGRAPHY.easeOut,
-            clearProps: 'transform,opacity',
-          },
-          0.22
-        );
-      }
-
-      if (midItems.length > 0) {
-        master.from(
-          midItems,
-          {
-            y: 14,
-            opacity: 0,
-            duration: 0.6,
-            stagger: 0.09,
-            ease: CHOREOGRAPHY.easeOut,
-            clearProps: 'transform,opacity',
-          },
-          0.36
-        );
-      }
-
-      // Right box: Sequential contact rows, independent icon spring pops & integrated portrait clip reveal
-      if (contactRows.length > 0) {
-        master.from(
-          contactRows,
-          {
-            x: 14,
-            opacity: 0,
-            duration: 0.56,
-            stagger: 0.075,
-            ease: CHOREOGRAPHY.easeOut,
-            clearProps: 'transform,opacity',
-          },
-          0.34
-        );
-      }
-
-      if (contactIcons.length > 0) {
-        master.from(
-          contactIcons,
-          {
-            scale: 0.5,
-            rotate: isDesktop ? -14 : 0,
-            opacity: 0,
-            duration: 0.52,
-            stagger: 0.075,
-            ease: CHOREOGRAPHY.easeSpring,
-            clearProps: 'transform,opacity',
-          },
-          0.42
-        );
-      }
-
-      if (portrait) {
-        master.fromTo(
-          portrait,
-          {
-            clipPath: 'inset(14% 0% 0% 0%)',
-            y: 16,
-            opacity: 0,
-          },
-          {
-            clipPath: 'inset(0% 0% 0% 0%)',
-            y: 0,
-            opacity: 1,
-            duration: 0.82,
-            ease: CHOREOGRAPHY.easeOut,
-            clearProps: 'clipPath,transform,opacity',
-          },
-          0.42
-        );
-      }
-    };
-
-    mm.add('(min-width: 1024px)', () => setupContactChoreography(true), section);
-    mm.add('(max-width: 1023px)', () => setupContactChoreography(false), section);
-
-    return () => {
-      mm.revert();
-    };
+    return () => ctx.revert();
   }, []);
-
-  const leftHeadlineWords = ["LET'S", 'CREATE', 'SOMETHING'];
-  const centerHeadlineWords = ["I'M", 'CURRENTLY', 'OPEN', 'FOR', 'NEW', 'PROJECTS.'];
 
   return (
     <section
       ref={sectionRef}
       id="contact"
-      aria-label="Contact"
-      onMouseMove={handleSectionMouseMove}
-      className="relative overflow-hidden border-t border-[var(--border-hairline)] p-5 sm:p-8 dark:bg-[radial-gradient(ellipse_75%_90%_at_22%_50%,rgba(165,42,69,0.22)_0%,rgba(38,8,15,0.44)_45%,rgba(8,4,5,0.98)_100%)]"
+      aria-labelledby="contact-main-heading"
+      className="relative overflow-hidden border-t border-[var(--border-hairline)] bg-[#F2EFE9] px-5 pt-12 pb-10 sm:px-8 sm:pt-16 sm:pb-12 lg:px-10 lg:pt-20 lg:pb-14 dark:bg-[#0B0E0D]"
     >
-      {/* Pointer-reactive subtle burgundy glow */}
+      {/* Subtle atmospheric charcoal, muted forest green & champagne backdrop */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_58%_at_18%_12%,rgba(46,93,73,0.1)_0%,transparent_68%),radial-gradient(ellipse_55%_48%_at_86%_82%,rgba(200,170,126,0.14)_0%,transparent_72%)] dark:bg-[radial-gradient(ellipse_72%_60%_at_16%_14%,rgba(49,92,73,0.28)_0%,transparent_66%),radial-gradient(ellipse_58%_52%_at_86%_78%,rgba(232,213,183,0.1)_0%,transparent_70%)]"
+      />
+
+      {/* Slow-moving abstract ambient gradient orb */}
       {!reducedMotion && (
         <motion.div
           aria-hidden="true"
-          style={{ background: reactiveGlowBg }}
-          className="pointer-events-none absolute inset-0 z-0 opacity-75"
+          animate={{
+            x: ['-6%', '6%', '-6%'],
+            y: ['-4%', '5%', '-4%'],
+            scale: [1, 1.08, 1],
+          }}
+          transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
+          className="pointer-events-none absolute top-1/2 left-1/2 h-[540px] w-[540px] -translate-x-1/2 -translate-y-1/2 rounded-full will-change-transform bg-[radial-gradient(circle,rgba(56,105,83,0.12)_0%,rgba(232,213,183,0.05)_36%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(78,136,110,0.18)_0%,rgba(232,213,183,0.06)_36%,transparent_70%)]"
         />
       )}
 
-      {/* Horizontal burgundy light sweep gliding across section on reveal */}
-      <div
-        data-contact-sweep
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 -left-1/4 z-0 w-3/4 bg-[linear-gradient(105deg,transparent_10%,rgba(165,42,69,0.16)_48%,rgba(232,209,188,0.06)_56%,transparent_88%)]"
-      />
-
-      {/* Three Subtly Squared Layered Dark Burgundy Areas */}
-      <div className="relative z-10 grid grid-cols-1 gap-5 lg:grid-cols-12 lg:gap-6">
-        {/* LEFT BOX — Editorial Serif & Velvet Crimson Cursive "Amazing" */}
-        <div
-          data-contact-box
-          className="group relative rounded-[10px] p-[1px] shadow-[0_16px_34px_-14px_rgba(36,9,15,0.16)] dark:shadow-[0_22px_50px_-16px_rgba(0,0,0,0.92),0_0_26px_-14px_rgba(165,42,69,0.28)] lg:col-span-4"
-        >
-          {/* Thin champagne & burgundy border */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-[10px] bg-[linear-gradient(135deg,rgba(232,209,188,0.34)_0%,rgba(165,42,69,0.5)_52%,rgba(232,209,188,0.22)_100%)] opacity-75 transition-opacity duration-300 group-hover:opacity-100"
-          />
-
-          {/* Thin animated border gleam */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 overflow-hidden rounded-[10px]"
-          >
-            {!reducedMotion && (
-              <span className="animate-border-glide absolute -inset-y-8 left-0 w-1/3 bg-[linear-gradient(108deg,transparent_22%,rgba(232,209,188,0.24)_50%,transparent_78%)] opacity-35" />
-            )}
-          </div>
-
-          <div className="relative flex h-full flex-col justify-center overflow-hidden rounded-[9px] bg-[var(--bg-surface-elevated)] p-6 sm:p-8 dark:bg-[linear-gradient(155deg,#280912_0%,#130408_52%,#090305_100%)]">
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#E8D1BC]/35 to-transparent"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_80%_55%_at_20%_85%,rgba(165,42,69,0.18)_0%,transparent_70%)]"
-            />
-
-            <p className="font-editorial-serif relative z-10 text-[19px] leading-[1.3] font-semibold tracking-[0.15em] text-[var(--text-primary)] uppercase sm:text-[22px]">
-              {leftHeadlineWords.map((word, idx) => (
-                <Fragment key={`${word}-${idx}`}>
-                  {idx > 0 && ' '}
-                  <span className="inline-block overflow-hidden align-bottom">
-                    <span
-                      data-contact-word-left
-                      className="inline-block will-change-transform"
-                    >
-                      {word}
-                    </span>
-                  </span>
-                </Fragment>
-              ))}
-            </p>
-
-            <div className="relative z-10 mt-2 overflow-visible pr-3 pb-1">
-              <p
-                data-contact-amazing
-                className="font-cursive-script inline-block bg-gradient-to-r from-[#B82D4A] via-[#9E233C] to-[#7A182D] bg-clip-text pr-3 text-[60px] leading-[0.95] text-transparent drop-shadow-[0_4px_16px_rgba(165,42,69,0.26)] sm:text-[70px] xl:text-[76px] dark:from-[#F291A6] dark:via-[#D14362] dark:to-[#9E233C] dark:drop-shadow-[0_4px_20px_rgba(165,42,69,0.42)]"
-              >
-                Amazing
-              </p>
-              <span
-                data-contact-flourish
-                aria-hidden="true"
-                className="mt-1.5 block h-[1.5px] w-32 bg-gradient-to-r from-[var(--accent-crimson-bright)] via-[#E8D1BC]/60 to-transparent"
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* CENTER BOX — Open Status + Restrained Magnetic Light-Sweep CTA */}
-        <div
-          data-contact-box
-          className="group relative rounded-[10px] p-[1px] shadow-[0_16px_34px_-14px_rgba(36,9,15,0.16)] dark:shadow-[0_22px_50px_-16px_rgba(0,0,0,0.92),0_0_24px_-14px_rgba(165,42,69,0.24)] lg:col-span-3"
-        >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-[10px] bg-[linear-gradient(135deg,rgba(232,209,188,0.28)_0%,rgba(165,42,69,0.44)_52%,rgba(232,209,188,0.2)_100%)] opacity-70 transition-opacity duration-300 group-hover:opacity-100"
-          />
-
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 overflow-hidden rounded-[10px]"
-          >
-            {!reducedMotion && (
-              <span
-                style={{ animationDelay: '2.2s' }}
-                className="animate-border-glide absolute -inset-y-8 left-0 w-1/3 bg-[linear-gradient(108deg,transparent_22%,rgba(232,209,188,0.22)_50%,transparent_78%)] opacity-30"
-              />
-            )}
-          </div>
-
-          <div className="relative flex h-full flex-col justify-center space-y-4 overflow-hidden rounded-[9px] bg-[var(--bg-surface-elevated)] p-6 sm:p-8 dark:bg-[linear-gradient(155deg,#240810_0%,#120408_54%,#090305_100%)]">
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#E8D1BC]/30 to-transparent"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_75%_50%_at_50%_0%,rgba(165,42,69,0.14)_0%,transparent_72%)]"
-            />
-
-            <h2 className="font-condensed-display relative z-10 text-[20px] leading-[1.18] font-bold tracking-[0.07em] text-[var(--text-primary)] uppercase sm:text-[22px]">
-              {centerHeadlineWords.map((word, idx) => (
-                <Fragment key={`${word}-${idx}`}>
-                  {idx > 0 && ' '}
-                  <span className="inline-block overflow-hidden align-bottom">
-                    <span
-                      data-contact-word-center
-                      className="inline-block will-change-transform"
-                    >
-                      {word}
-                    </span>
-                  </span>
-                </Fragment>
-              ))}
-            </h2>
-
-            <p
-              data-contact-mid
-              className="font-sans-ui relative z-10 text-[13px] leading-[1.65] text-[var(--text-muted)]"
-            >
-              Let&rsquo;s build something impactful and beautiful together.
-            </p>
-
-            <div data-contact-mid className="relative z-10 pt-1">
-              <motion.a
-                ref={magneticRef}
-                href={mailtoHref}
-                onMouseMove={handleButtonMouseMove}
-                onMouseLeave={handleButtonMouseLeave}
-                style={reducedMotion ? undefined : { x: springMagX, y: springMagY }}
-                whileHover={reducedMotion ? undefined : { scale: 1.02 }}
-                whileTap={reducedMotion ? undefined : { scale: 0.98 }}
-                className="font-mono-label group/btn relative inline-flex min-h-[44px] items-center justify-center gap-2.5 overflow-hidden rounded-[6px] border border-[#E8D1BC]/30 bg-[linear-gradient(135deg,#8E2339_0%,#A52A45_52%,#6E1428_100%)] px-5 py-2.5 text-[10.5px] font-medium tracking-[0.17em] text-[#FAF0E6] uppercase shadow-[0_10px_24px_-8px_rgba(165,42,69,0.48)] transition-all duration-300 hover:border-[#E8D1BC]/65 hover:shadow-[0_14px_30px_-8px_rgba(165,42,69,0.62)] whitespace-nowrap"
-              >
-                {/* Subtle diagonal light sweep + hover gleam */}
-                {!reducedMotion && (
-                  <motion.span
-                    aria-hidden="true"
-                    animate={{ x: ['-140%', '340%'] }}
-                    transition={{
-                      duration: 1.4,
-                      repeat: Infinity,
-                      repeatDelay: 3.6,
-                      ease: 'easeInOut',
-                    }}
-                    className="pointer-events-none absolute -inset-y-4 left-0 w-1/3 skew-x-[-22deg] bg-gradient-to-r from-transparent via-white/25 to-transparent"
-                  />
-                )}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute -inset-y-4 -left-1/2 w-1/2 -translate-x-full skew-x-[-22deg] bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 ease-out group-hover/btn:translate-x-[360%]"
-                />
-
-                <span className="relative z-10">Send Me a Message</span>
-                <FourPointStar className="relative z-10 h-3 w-3 shrink-0 text-[#FAF0E6] transition-transform duration-300 group-hover/btn:rotate-45" />
-              </motion.a>
-            </div>
-          </div>
-        </div>
-
-        {/* RIGHT BOX — Contact Information + Subtle 3D Floating Portrait */}
-        <div
-          data-contact-box
-          className="group relative rounded-[10px] p-[1px] shadow-[0_16px_34px_-14px_rgba(36,9,15,0.16)] dark:shadow-[0_22px_50px_-16px_rgba(0,0,0,0.92),0_0_24px_-14px_rgba(165,42,69,0.24)] lg:col-span-5"
-        >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 rounded-[10px] bg-[linear-gradient(135deg,rgba(232,209,188,0.32)_0%,rgba(165,42,69,0.44)_52%,rgba(232,209,188,0.22)_100%)] opacity-70 transition-opacity duration-300 group-hover:opacity-100"
-          />
-
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 overflow-hidden rounded-[10px]"
-          >
-            {!reducedMotion && (
-              <span
-                style={{ animationDelay: '4.4s' }}
-                className="animate-border-glide absolute -inset-y-8 left-0 w-1/3 bg-[linear-gradient(108deg,transparent_22%,rgba(232,209,188,0.22)_50%,transparent_78%)] opacity-30"
-              />
-            )}
-          </div>
-
-          <div className="relative flex h-full flex-col justify-between gap-6 overflow-hidden rounded-[9px] bg-[var(--bg-surface-elevated)] p-6 sm:flex-row sm:items-center sm:p-8 dark:bg-[linear-gradient(155deg,#240810_0%,#120408_54%,#090305_100%)]">
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#E8D1BC]/30 to-transparent"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_65%_55%_at_85%_50%,rgba(165,42,69,0.15)_0%,transparent_72%)]"
-            />
-
-            {/* Contact Links & Location */}
-            <ul className="font-sans-ui relative z-10 min-w-0 flex-1 space-y-3.5 text-[12.5px] text-[var(--text-primary)]">
-              <li data-contact-row>
-                <a
-                  href={mailtoHref}
-                  className="group/item inline-flex max-w-full items-center gap-3 transition-colors duration-150 hover:text-[var(--accent-crimson-bright)]"
-                >
-                  <span
-                    data-contact-icon
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-all duration-200 group-hover/item:scale-105 group-hover/item:border-[var(--accent-crimson-bright)] group-hover/item:shadow-[0_0_10px_rgba(165,42,69,0.28)]"
-                  >
-                    <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                  </span>
-                  <span className="truncate tracking-[0.015em]">{PROFILE.email}</span>
-                </a>
-              </li>
-
-              <li data-contact-row>
-                <a
-                  href={PROFILE.githubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group/item inline-flex max-w-full items-center gap-3 transition-colors duration-150 hover:text-[var(--accent-crimson-bright)]"
-                >
-                  <span
-                    data-contact-icon
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-all duration-200 group-hover/item:scale-105 group-hover/item:border-[var(--accent-crimson-bright)] group-hover/item:shadow-[0_0_10px_rgba(165,42,69,0.28)]"
-                  >
-                    <Github className="h-3.5 w-3.5" aria-hidden="true" />
-                  </span>
-                  <span className="truncate tracking-[0.015em]">{PROFILE.githubHandle}</span>
-                </a>
-              </li>
-
-              <li data-contact-row>
-                <a
-                  href={PROFILE.linkedinUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group/item inline-flex max-w-full items-center gap-3 transition-colors duration-150 hover:text-[var(--accent-crimson-bright)]"
-                >
-                  <span
-                    data-contact-icon
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition-all duration-200 group-hover/item:scale-105 group-hover/item:border-[var(--accent-crimson-bright)] group-hover/item:shadow-[0_0_10px_rgba(165,42,69,0.28)]"
-                  >
-                    <Linkedin className="h-3.5 w-3.5" aria-hidden="true" />
-                  </span>
-                  <span className="truncate tracking-[0.015em]">{PROFILE.linkedinHandle}</span>
-                </a>
-              </li>
-
-              <li
-                data-contact-row
-                className="inline-flex max-w-full items-center gap-3 text-[var(--text-muted)]"
-              >
-                <span
-                  data-contact-icon
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--accent-crimson-bright)] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
-                >
-                  <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+      <div className="relative z-10">
+        {/* MAIN HEADING & SUPPORTING TEXT */}
+        <header className="mb-10 sm:mb-12">
+          <div className="flex flex-col justify-between gap-6 pb-6 lg:flex-row lg:items-end">
+            <div className="max-w-3xl space-y-4">
+              <div className="flex items-center gap-2.5">
+                <span className="font-mono-label text-[10.5px] font-medium tracking-[0.22em] text-[#2E5D49] uppercase dark:text-[#89BFA5]">
+                  Get In Touch
                 </span>
-                <span className="truncate tracking-[0.015em]">{PROFILE.location}</span>
-              </li>
-            </ul>
-
-            {/* Existing Portrait integrated in unified Contact timeline + Subtle 3D Floating Movement */}
-            <div data-contact-portrait className="relative z-10 shrink-0 self-center sm:self-auto">
-              <div style={{ perspective: 900 }}>
-                <motion.div
-                  animate={
-                    reducedMotion
-                      ? undefined
-                      : {
-                          y: [-3, 3, -3],
-                          rotateY: [-2.2, 2.2, -2.2],
-                          rotateX: [1.4, -1.4, 1.4],
-                        }
-                  }
-                  transition={
-                    reducedMotion
-                      ? undefined
-                      : {
-                          duration: 6.5,
-                          repeat: Infinity,
-                          ease: 'easeInOut',
-                        }
-                  }
-                  style={{ transformStyle: 'preserve-3d' }}
-                >
-                  <motion.div
-                    whileHover={reducedMotion ? undefined : { y: -4, scale: 1.025 }}
-                    transition={{ duration: 0.35, ease: EDITORIAL_EASE }}
-                    className="relative aspect-[4/5] w-36 overflow-hidden rounded-[8px] border border-[var(--border-strong)] bg-[radial-gradient(circle_at_54%_40%,rgba(165,42,69,0.44)_0%,rgba(38,8,15,0.88)_58%,#080505_100%)] shadow-[0_18px_38px_rgba(0,0,0,0.45)] dark:shadow-[0_22px_46px_rgba(0,0,0,0.85),0_0_24px_rgba(165,42,69,0.24)] sm:w-40"
-                  >
-                    {!portraitError ? (
-                      <>
-                        <img
-                          src={PROFILE.portraitUrl}
-                          alt={`${PROFILE.name} portrait`}
-                          loading="lazy"
-                          decoding="async"
-                          referrerPolicy="no-referrer"
-                          onError={() => setPortraitError(true)}
-                          className="h-full w-full object-cover object-top"
-                        />
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_70%_28%,rgba(198,59,89,0.16),transparent_52%),linear-gradient(to_top,rgba(8,5,5,0.58)_0%,transparent_42%)]"
-                        />
-                      </>
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center bg-[var(--bg-surface-elevated)]">
-                        <TusarMonogram className="h-8 w-8 text-[var(--accent-crimson)]" />
-                      </div>
-                    )}
-                  </motion.div>
-                </motion.div>
+                <FourPointStar className="h-3 w-3 shrink-0 text-[#B89B6E] dark:text-[#E8D5B7]" />
               </div>
+
+              <div id="contact-main-heading">
+                <SplitWordsReveal
+                  as="h2"
+                  stagger={0.05}
+                  start="top 88%"
+                  segments={[
+                    {
+                      text: 'GOOD IDEAS DESERVE TO BE BUILT.',
+                      className:
+                        'text-[#141A17] dark:bg-gradient-to-r dark:from-[#FBF3E6] dark:via-[#E8D5B7] dark:to-[#9BBFA9] dark:bg-clip-text dark:text-transparent',
+                    },
+                  ]}
+                  className="font-editorial-serif text-[36px] leading-[1.0] font-semibold tracking-[-0.02em] sm:text-[50px] lg:text-[60px]"
+                />
+              </div>
+
+              <p className="font-sans-ui max-w-xl text-[14.5px] leading-[1.72] text-[#3B4B44] sm:text-[15.5px] dark:text-[#BFC8C2]">
+                Have an interesting idea, a project in mind, or simply want to connect?
+                Let&apos;s create something meaningful.
+              </p>
             </div>
+
+            <div className="inline-flex shrink-0 items-center gap-2 text-[12px] text-[#3B4B44] dark:text-[#9CA8A1]">
+              <MapPin
+                className="h-4 w-4 shrink-0 text-[#2E5D49] dark:text-[#89BFA5]"
+                aria-hidden="true"
+              />
+              <span className="font-mono-label text-[10.5px] tracking-[0.16em] uppercase">
+                {PROFILE.location}
+              </span>
+            </div>
+          </div>
+
+          <AnimatedHairline />
+        </header>
+
+        {/* THREE INTERACTION CARDS: EMAIL ME · GITHUB · CONNECT ON LINKEDIN */}
+        <div
+          data-contact-grid
+          className="grid grid-cols-1 gap-5 md:grid-cols-3 lg:gap-6"
+        >
+          {/* 01 — EMAIL ME (Direct Mail Link + Copy-to-Clipboard with confirmation) */}
+          <motion.article
+            data-contact-card
+            whileHover={reducedMotion ? undefined : { y: -4 }}
+            transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
+            className="group relative flex h-full flex-col justify-between overflow-hidden rounded-[10px] border border-[#1E3B2F]/18 bg-[#FAF8F4]/90 p-6 transition-all duration-300 hover:border-[#2E5D49]/55 sm:p-7 dark:border-[#E8D5B7]/16 dark:bg-[linear-gradient(155deg,#151C19_0%,#0E1210_68%)] dark:hover:border-[#89BFA5]/55 dark:hover:shadow-[0_24px_54px_-18px_rgba(0,0,0,0.88),0_0_24px_-14px_rgba(137,191,165,0.28)]"
+          >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#E8D5B7]/40 to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-100"
+            />
+
+            <div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-[8px] border border-[#1E3B2F]/18 bg-[#2E5D49]/10 text-[#1F4A38] transition-colors duration-200 group-hover:border-[#2E5D49]/45 dark:border-[#89BFA5]/28 dark:bg-[#89BFA5]/10 dark:text-[#89BFA5]">
+                  <Mail className="h-4.5 w-4.5" aria-hidden="true" />
+                </span>
+                <span className="font-mono-label text-[10px] tracking-[0.2em] text-[#55665E] uppercase dark:text-[#82928A]">
+                  01
+                </span>
+              </div>
+
+              <h3 className="font-mono-label mt-6 text-[11px] font-medium tracking-[0.22em] text-[#2E5D49] uppercase dark:text-[#89BFA5]">
+                Email Me
+              </h3>
+
+              {/* Animated email link */}
+              <a
+                href={mailtoHref}
+                className="font-sans-ui relative mt-2 inline-block max-w-full break-all text-[15px] font-medium text-[#141A17] transition-colors duration-200 hover:text-[#2E5D49] sm:text-[15.5px] dark:text-[#F4EBDC] dark:hover:text-[#E8D5B7]"
+              >
+                <span className="bg-[linear-gradient(currentColor,currentColor)] bg-[length:0%_1px] bg-left-bottom bg-no-repeat pb-0.5 transition-[background-size] duration-300 group-hover:bg-[length:100%_1px]">
+                  {PROFILE.email}
+                </span>
+              </a>
+
+              <p className="font-sans-ui mt-2 text-[12.5px] leading-relaxed text-[#4E5E57] dark:text-[#9CA8A1]">
+                Direct inbox for collaborations, internships, and project conversations.
+              </p>
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center gap-2.5 pt-2">
+              <MagneticLink
+                href={mailtoHref}
+                className="font-mono-label group/btn inline-flex min-h-[42px] flex-1 items-center justify-center gap-2 rounded-[6px] bg-[#1C3A2E] px-4 py-2 text-[10.5px] font-medium tracking-[0.16em] text-[#F5EDE0] uppercase transition-colors duration-200 hover:bg-[#152D23] whitespace-nowrap dark:bg-[#E8D5B7] dark:text-[#0E1110] dark:hover:bg-[#F5E7CE]"
+              >
+                <span>Send Email</span>
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5"
+                />
+              </MagneticLink>
+
+              <MagneticButton
+                onClick={handleCopyEmail}
+                ariaLabel={`Copy email address ${PROFILE.email}`}
+                className={`font-mono-label inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-[6px] border px-3.5 py-2 text-[10.5px] font-medium tracking-[0.14em] uppercase transition-all duration-200 whitespace-nowrap cursor-pointer ${
+                  copyState === 'copied'
+                    ? 'border-[#2E5D49] bg-[#2E5D49]/15 text-[#1E4735] dark:border-[#89BFA5] dark:bg-[#89BFA5]/18 dark:text-[#B9E2CE]'
+                    : 'border-[#1E3B2F]/22 bg-transparent text-[#2B3D35] hover:border-[#2E5D49] hover:text-[#141A17] dark:border-[#E8D5B7]/24 dark:text-[#D5CFC4] dark:hover:border-[#89BFA5] dark:hover:text-[#F5EFE6]'
+                }`}
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  {copyState === 'copied' ? (
+                    <motion.span
+                      key="copied"
+                      initial={reducedMotion ? false : { opacity: 0, scale: 0.85 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={reducedMotion ? undefined : { opacity: 0, scale: 0.85 }}
+                      transition={{ duration: 0.16 }}
+                      className="inline-flex items-center gap-1.5"
+                    >
+                      <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Copied</span>
+                    </motion.span>
+                  ) : copyState === 'error' ? (
+                    <motion.span
+                      key="error"
+                      initial={reducedMotion ? false : { opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={reducedMotion ? undefined : { opacity: 0 }}
+                    >
+                      Select Email
+                    </motion.span>
+                  ) : (
+                    <motion.span
+                      key="idle"
+                      initial={reducedMotion ? false : { opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={reducedMotion ? undefined : { opacity: 0 }}
+                      className="inline-flex items-center gap-1.5"
+                    >
+                      <Copy className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      <span>Copy</span>
+                    </motion.span>
+                  )}
+                </AnimatePresence>
+              </MagneticButton>
+            </div>
+
+            <span className="sr-only" aria-live="polite">
+              {copyState === 'copied'
+                ? 'Email address copied to clipboard.'
+                : copyState === 'error'
+                  ? 'Unable to copy automatically. Please copy the displayed email address.'
+                  : ''}
+            </span>
+          </motion.article>
+
+          {/* 02 — GITHUB */}
+          <motion.article
+            data-contact-card
+            whileHover={reducedMotion ? undefined : { y: -4 }}
+            transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
+            className="group relative flex h-full flex-col justify-between overflow-hidden rounded-[10px] border border-[#1E3B2F]/18 bg-[#FAF8F4]/90 p-6 transition-all duration-300 hover:border-[#2E5D49]/55 sm:p-7 dark:border-[#E8D5B7]/16 dark:bg-[linear-gradient(155deg,#151C19_0%,#0E1210_68%)] dark:hover:border-[#E8D5B7]/52 dark:hover:shadow-[0_24px_54px_-18px_rgba(0,0,0,0.88),0_0_24px_-14px_rgba(232,213,183,0.2)]"
+          >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#89BFA5]/40 to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-100"
+            />
+
+            <div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-[8px] border border-[#1E3B2F]/18 bg-[#2E5D49]/10 text-[#1F4A38] transition-colors duration-200 group-hover:border-[#2E5D49]/45 dark:border-[#E8D5B7]/24 dark:bg-[#E8D5B7]/8 dark:text-[#E8D5B7]">
+                  <Github className="h-4.5 w-4.5" aria-hidden="true" />
+                </span>
+                <span className="font-mono-label text-[10px] tracking-[0.2em] text-[#55665E] uppercase dark:text-[#82928A]">
+                  02
+                </span>
+              </div>
+
+              <h3 className="font-mono-label mt-6 text-[11px] font-medium tracking-[0.22em] text-[#2E5D49] uppercase dark:text-[#89BFA5]">
+                GitHub
+              </h3>
+
+              <p className="font-sans-ui mt-2 truncate text-[15px] font-medium text-[#141A17] sm:text-[15.5px] dark:text-[#F4EBDC]">
+                {PROFILE.githubHandle}
+              </p>
+
+              <p className="font-sans-ui mt-2 text-[12.5px] leading-relaxed text-[#4E5E57] dark:text-[#9CA8A1]">
+                Browse code repositories, experiments, and ongoing web builds.
+              </p>
+            </div>
+
+            <div className="mt-6 pt-2">
+              <MagneticLink
+                href={PROFILE.githubUrl}
+                external
+                className="font-mono-label group/btn inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-[6px] border border-[#1E3B2F]/26 bg-transparent px-4 py-2 text-[10.5px] font-medium tracking-[0.16em] text-[#17241E] uppercase transition-all duration-200 hover:border-[#1C3A2E] hover:bg-[#1C3A2E]/8 whitespace-nowrap dark:border-[#E8D5B7]/28 dark:text-[#EFE2CE] dark:hover:border-[#E8D5B7] dark:hover:bg-[#E8D5B7]/10"
+              >
+                <span>Open GitHub</span>
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 text-[#2E5D49] transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 dark:text-[#E8D5B7]"
+                />
+              </MagneticLink>
+            </div>
+          </motion.article>
+
+          {/* 03 — CONNECT ON LINKEDIN */}
+          <motion.article
+            data-contact-card
+            whileHover={reducedMotion ? undefined : { y: -4 }}
+            transition={{ duration: 0.24, ease: EDITORIAL_EASE }}
+            className="group relative flex h-full flex-col justify-between overflow-hidden rounded-[10px] border border-[#1E3B2F]/18 bg-[#FAF8F4]/90 p-6 transition-all duration-300 hover:border-[#2E5D49]/55 sm:p-7 dark:border-[#E8D5B7]/16 dark:bg-[linear-gradient(155deg,#151C19_0%,#0E1210_68%)] dark:hover:border-[#89BFA5]/55 dark:hover:shadow-[0_24px_54px_-18px_rgba(0,0,0,0.88),0_0_24px_-14px_rgba(137,191,165,0.28)]"
+          >
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-6 top-0 h-px bg-gradient-to-r from-transparent via-[#E8D5B7]/40 to-transparent opacity-60 transition-opacity duration-300 group-hover:opacity-100"
+            />
+
+            <div>
+              <div className="flex items-center justify-between gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-[8px] border border-[#1E3B2F]/18 bg-[#2E5D49]/10 text-[#1F4A38] transition-colors duration-200 group-hover:border-[#2E5D49]/45 dark:border-[#89BFA5]/28 dark:bg-[#89BFA5]/10 dark:text-[#89BFA5]">
+                  <Linkedin className="h-4.5 w-4.5" aria-hidden="true" />
+                </span>
+                <span className="font-mono-label text-[10px] tracking-[0.2em] text-[#55665E] uppercase dark:text-[#82928A]">
+                  03
+                </span>
+              </div>
+
+              <h3 className="font-mono-label mt-6 text-[11px] font-medium tracking-[0.22em] text-[#2E5D49] uppercase dark:text-[#89BFA5]">
+                Connect on LinkedIn
+              </h3>
+
+              <p className="font-sans-ui mt-2 truncate text-[15px] font-medium text-[#141A17] sm:text-[15.5px] dark:text-[#F4EBDC]">
+                {PROFILE.linkedinHandle}
+              </p>
+
+              <p className="font-sans-ui mt-2 text-[12.5px] leading-relaxed text-[#4E5E57] dark:text-[#9CA8A1]">
+                Follow academic milestones, learning updates, and professional outreach.
+              </p>
+            </div>
+
+            <div className="mt-6 pt-2">
+              <MagneticLink
+                href={PROFILE.linkedinUrl}
+                external
+                className="font-mono-label group/btn inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-[6px] border border-[#1E3B2F]/26 bg-transparent px-4 py-2 text-[10.5px] font-medium tracking-[0.16em] text-[#17241E] uppercase transition-all duration-200 hover:border-[#1C3A2E] hover:bg-[#1C3A2E]/8 whitespace-nowrap dark:border-[#E8D5B7]/28 dark:text-[#EFE2CE] dark:hover:border-[#89BFA5] dark:hover:bg-[#89BFA5]/12"
+              >
+                <span>Open LinkedIn</span>
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="h-3.5 w-3.5 text-[#2E5D49] transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5 dark:text-[#89BFA5]"
+                />
+              </MagneticLink>
+            </div>
+          </motion.article>
+        </div>
+
+        {/* LARGE ANIMATED CLOSING STATEMENT WITH ABSTRACT 3D-INSPIRED ORBITAL FORM */}
+        <div
+          data-contact-closing
+          className="relative mt-14 flex min-h-[240px] flex-col items-center justify-center overflow-hidden rounded-[12px] border border-[#1E3B2F]/16 bg-[#EAE6DC]/75 px-6 py-14 text-center sm:mt-16 sm:min-h-[280px] sm:py-16 dark:border-[#E8D5B7]/14 dark:bg-[linear-gradient(155deg,#111614_0%,#090B0A_100%)]"
+        >
+          {/* Abstract 3D-inspired slowly rotating sculptural wireframe rings */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden opacity-60"
+          >
+            <motion.svg
+              viewBox="0 0 420 260"
+              fill="none"
+              animate={
+                reducedMotion
+                  ? undefined
+                  : { rotate: [0, 360] }
+              }
+              transition={{ duration: 48, repeat: Infinity, ease: 'linear' }}
+              className="h-[340px] w-[340px] sm:h-[420px] sm:w-[420px]"
+            >
+              <defs>
+                <linearGradient id="closing-ring-a" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stopColor="#E8D5B7" stopOpacity="0.28" />
+                  <stop offset="50%" stopColor="#7BB39A" stopOpacity="0.32" />
+                  <stop offset="100%" stopColor="#E8D5B7" stopOpacity="0.06" />
+                </linearGradient>
+                <linearGradient id="closing-ring-b" x1="100%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#7BB39A" stopOpacity="0.26" />
+                  <stop offset="100%" stopColor="#E8D5B7" stopOpacity="0.12" />
+                </linearGradient>
+              </defs>
+              <ellipse
+                cx="210"
+                cy="130"
+                rx="165"
+                ry="62"
+                transform="rotate(-18 210 130)"
+                stroke="url(#closing-ring-a)"
+                strokeWidth="1"
+              />
+              <ellipse
+                cx="210"
+                cy="130"
+                rx="155"
+                ry="54"
+                transform="rotate(28 210 130)"
+                stroke="url(#closing-ring-b)"
+                strokeWidth="0.9"
+                strokeDasharray="4 6"
+              />
+              <ellipse
+                cx="210"
+                cy="130"
+                rx="112"
+                ry="112"
+                stroke="url(#closing-ring-a)"
+                strokeWidth="0.7"
+                strokeOpacity="0.55"
+              />
+            </motion.svg>
+          </div>
+
+          <div className="relative z-10 flex flex-col items-center gap-4">
+            <FourPointStar className="h-4 w-4 text-[#2E5D49] dark:text-[#E8D5B7]" />
+
+            <p className="font-editorial-serif max-w-4xl text-[clamp(2.1rem,5.4vw,4.35rem)] leading-[0.98] font-semibold tracking-[-0.02em] text-[#141A17] uppercase dark:bg-gradient-to-r dark:from-[#FBF3E6] dark:via-[#E8D5B7] dark:to-[#9BBFA9] dark:bg-clip-text dark:text-transparent">
+              Let&apos;s make something that matters.
+            </p>
+
+            <span className="font-mono-label text-[10.5px] tracking-[0.22em] text-[#3B5248] uppercase dark:text-[#89BFA5]">
+              {PROFILE.tagline.join(' · ')}
+            </span>
           </div>
         </div>
       </div>
