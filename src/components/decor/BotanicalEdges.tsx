@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion, useReducedMotion } from 'motion/react';
 import { ensureScrollTrigger } from '@/src/components/motion/ScrollChoreography';
+import { usePerformanceProfile } from '@/src/hooks/usePerformanceProfile';
 
 interface ParticleSpec {
   id: number;
@@ -30,12 +31,20 @@ const LUXURY_PARTICLES: ParticleSpec[] = [
 
 export function BotanicalEdges() {
   const prefersReducedMotion = useReducedMotion();
+  const { tier, allowAmbientMotion, allowRichEffects } = usePerformanceProfile();
   const rootRef = useRef<HTMLDivElement>(null);
+  const disableMotion = Boolean(prefersReducedMotion) || !allowAmbientMotion;
+  const visibleParticles =
+    tier === 'high'
+      ? LUXURY_PARTICLES
+      : tier === 'balanced'
+        ? LUXURY_PARTICLES.slice(0, 5)
+        : [];
 
   useEffect(() => {
     ensureScrollTrigger();
     const el = rootRef.current;
-    if (!el || prefersReducedMotion) return;
+    if (!el || prefersReducedMotion || !allowAmbientMotion) return;
 
     const mm = gsap.matchMedia();
     mm.add('(min-width: 1024px)', () => {
@@ -87,7 +96,7 @@ export function BotanicalEdges() {
       mm.revert();
       ScrollTrigger.refresh();
     };
-  }, [prefersReducedMotion]);
+  }, [prefersReducedMotion, allowAmbientMotion]);
 
   return (
     <div
@@ -98,7 +107,7 @@ export function BotanicalEdges() {
       {/* Layer 1: Slow-drifting deep burgundy atmospheric gradient */}
       <motion.div
         animate={
-          prefersReducedMotion
+          disableMotion
             ? undefined
             : {
                 opacity: [0.84, 1, 0.84],
@@ -110,30 +119,34 @@ export function BotanicalEdges() {
         className="editorial-wine-glow absolute -top-24 left-1/2 h-[740px] w-[1220px] -translate-x-1/2"
       />
 
-      {/* Layer 2: Soft red atmospheric side lighting */}
-      <motion.div
-        animate={
-          prefersReducedMotion
-            ? undefined
-            : { opacity: [0.65, 1, 0.65], y: [0, -18, 0] }
-        }
-        transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
-        className="pointer-events-none absolute top-[42%] -left-44 hidden h-[540px] w-[540px] rounded-full bg-[radial-gradient(circle,rgba(165,42,69,0.16)_0%,rgba(38,8,15,0.1)_48%,transparent_72%)] blur-3xl dark:lg:block"
-      />
-      <motion.div
-        animate={
-          prefersReducedMotion
-            ? undefined
-            : { opacity: [0.65, 1, 0.65], y: [0, 18, 0] }
-        }
-        transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
-        className="pointer-events-none absolute top-[52%] -right-44 hidden h-[540px] w-[540px] rounded-full bg-[radial-gradient(circle,rgba(165,42,69,0.16)_0%,rgba(38,8,15,0.1)_48%,transparent_72%)] blur-3xl dark:lg:block"
-      />
+      {/* Layer 2: Soft red atmospheric side lighting (pure radial falloff, zero blur filter) */}
+      {allowRichEffects && (
+        <>
+          <motion.div
+            animate={
+              disableMotion
+                ? undefined
+                : { opacity: [0.65, 1, 0.65], y: [0, -18, 0] }
+            }
+            transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
+            className="pointer-events-none absolute top-[40%] -left-56 hidden h-[640px] w-[640px] rounded-full bg-[radial-gradient(circle,rgba(165,42,69,0.14)_0%,rgba(38,8,15,0.06)_42%,transparent_70%)] dark:lg:block"
+          />
+          <motion.div
+            animate={
+              disableMotion
+                ? undefined
+                : { opacity: [0.65, 1, 0.65], y: [0, 18, 0] }
+            }
+            transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
+            className="pointer-events-none absolute top-[50%] -right-56 hidden h-[640px] w-[640px] rounded-full bg-[radial-gradient(circle,rgba(165,42,69,0.14)_0%,rgba(38,8,15,0.06)_42%,transparent_70%)] dark:lg:block"
+          />
+        </>
+      )}
 
-      {/* Layer 3: Subtle floating champagne & crimson micro-particles (GPU-composited) */}
-      {!prefersReducedMotion && (
+      {/* Layer 3: Device-adaptive champagne & crimson micro-particles (GPU-composited) */}
+      {visibleParticles.length > 0 && (
         <div className="hidden sm:block">
-          {LUXURY_PARTICLES.map((p) => (
+          {visibleParticles.map((p) => (
             <motion.span
               key={p.id}
               style={{
@@ -166,7 +179,7 @@ export function BotanicalEdges() {
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
           animate={
-            prefersReducedMotion
+            disableMotion
               ? undefined
               : { y: [0, -12, 0], rotate: [0, 1.5, 0] }
           }
@@ -215,7 +228,7 @@ export function BotanicalEdges() {
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         animate={
-          prefersReducedMotion
+          disableMotion
             ? undefined
             : { y: [0, 12, 0], rotate: [0, -1.5, 0] }
         }
@@ -259,7 +272,7 @@ export function BotanicalEdges() {
         viewBox="0 0 220 260"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        animate={prefersReducedMotion ? undefined : { y: [0, -8, 0] }}
+        animate={disableMotion ? undefined : { y: [0, -8, 0] }}
         transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut', delay: 0.8 }}
         className="absolute bottom-0 -left-14 h-[190px] w-[160px] opacity-15 dark:opacity-30 md:opacity-20 dark:md:opacity-40 xl:left-0 xl:h-[240px] xl:w-[200px] xl:opacity-25 dark:xl:opacity-55"
       >
@@ -281,7 +294,7 @@ export function BotanicalEdges() {
         viewBox="0 0 220 260"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        animate={prefersReducedMotion ? undefined : { y: [0, 8, 0] }}
+        animate={disableMotion ? undefined : { y: [0, 8, 0] }}
         transition={{ duration: 13, repeat: Infinity, ease: 'easeInOut', delay: 2 }}
         className="absolute right-0 bottom-0 h-[190px] w-[160px] opacity-15 dark:opacity-30 md:opacity-20 dark:md:opacity-40 xl:h-[240px] xl:w-[200px] xl:opacity-25 dark:xl:opacity-55"
       >

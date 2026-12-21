@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowRight } from 'lucide-react';
@@ -17,7 +17,11 @@ import {
   ProjectCard,
   type ProjectCardLayout,
 } from '@/src/components/projects/ProjectCard';
-import { ProjectsDirectoryModal } from '@/src/components/projects/ProjectsDirectoryModal';
+const ProjectsDirectoryModal = lazy(() =>
+  import('@/src/components/projects/ProjectsDirectoryModal').then((m) => ({
+    default: m.ProjectsDirectoryModal,
+  }))
+);
 import {
   PROJECT_CATEGORIES,
   SELECTED_PROJECTS,
@@ -349,12 +353,16 @@ export function SelectedProjectsSection() {
         </div>
       </div>
 
-      <ProjectsDirectoryModal
-        isOpen={directoryOpen}
-        selectedProject={inspectedProject}
-        onSelectProject={setInspectedProject}
-        onClose={closeDirectory}
-      />
+      {directoryOpen && (
+        <Suspense fallback={null}>
+          <ProjectsDirectoryModal
+            isOpen={directoryOpen}
+            selectedProject={inspectedProject}
+            onSelectProject={setInspectedProject}
+            onClose={closeDirectory}
+          />
+        </Suspense>
+      )}
     </section>
   );
 }

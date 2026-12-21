@@ -43,7 +43,7 @@ export const PROFILE: ProfileConfig = {
   heroBio:
     "I'm passionate about building digital experiences, exploring web development, software technologies and innovative product ideas.",
   tagline: ['Build', 'Learn', 'Innovate'],
-  portraitUrl: '/src/assets/images/tusar_hero_cutout.png',
+  portraitUrl: '/src/assets/images/tusar_hero_cutout.webp',
   email: 'mallicktusar2007@gmail.com',
   githubUrl: 'https://github.com/tusarmallick27',
   githubHandle: 'github.com/tusarmallick27',

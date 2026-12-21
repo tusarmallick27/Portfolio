@@ -18,6 +18,7 @@ import {
   type ExploringItem,
   type ExploringVisualKey,
 } from '@/src/data/exploring';
+import { usePerformanceProfile } from '@/src/hooks/usePerformanceProfile';
 
 /**
  * Bespoke minimalist inline SVG illustrations giving each topic its own visual identity.
@@ -365,6 +366,8 @@ function ExploringCard({
   onHoverEnd,
 }: ExploringCardProps) {
   const prefersReduced = useReducedMotion();
+  const { allowAmbientMotion } = usePerformanceProfile();
+  const disablePulse = Boolean(prefersReduced) || !allowAmbientMotion;
 
   return (
     <motion.article
@@ -408,7 +411,7 @@ function ExploringCard({
               {/* Subtle ongoing exploration indicator */}
               <span className="inline-flex items-center gap-1.5">
                 <span className="relative flex h-1.5 w-1.5 shrink-0 items-center justify-center">
-                  {!prefersReduced && (
+                  {!disablePulse && (
                     <motion.span
                       aria-hidden="true"
                       animate={{ scale: [1, 2.2], opacity: [0.55, 0] }}
@@ -493,6 +496,7 @@ function ExploringCard({
 
 export function CurrentlyExploringSection() {
   const prefersReduced = useReducedMotion();
+  const { allowAmbientMotion } = usePerformanceProfile();
   const gridRef = useRef<HTMLDivElement>(null);
   const [hoveredId, setHoveredId] = useState<ExploringVisualKey | null>(null);
   const [pinnedId, setPinnedId] = useState<ExploringVisualKey | null>(null);
@@ -600,7 +604,7 @@ export function CurrentlyExploringSection() {
       </div>
 
       {/* Subtle continuous exploration cadence line along the bottom */}
-      {!prefersReduced && (
+      {!prefersReduced && allowAmbientMotion && (
         <div
           aria-hidden="true"
           className="relative mt-8 h-px w-full overflow-hidden bg-[#1E3B2F]/12 dark:bg-[#E8D5B7]/12"

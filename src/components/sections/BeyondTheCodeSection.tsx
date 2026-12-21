@@ -23,9 +23,14 @@ import {
   HOBBIES,
   type HobbyId,
 } from '@/src/data/hobbies';
+import { usePerformanceProfile } from '@/src/hooks/usePerformanceProfile';
 
 interface MediaStageProps {
   src?: string;
+  srcSet?: string;
+  sizes?: string;
+  width?: number;
+  height?: number;
   alt?: string;
   fallbackTitle: string;
   aspectClass: string;
@@ -35,6 +40,10 @@ interface MediaStageProps {
 
 function HobbyImageStage({
   src,
+  srcSet,
+  sizes,
+  width,
+  height,
   alt,
   fallbackTitle,
   aspectClass,
@@ -50,13 +59,17 @@ function HobbyImageStage({
       {src && !hasError ? (
         <img
           src={src}
+          srcSet={srcSet}
+          sizes={sizes}
+          width={width}
+          height={height}
           alt={alt ?? fallbackTitle}
           loading="lazy"
           decoding="async"
           referrerPolicy="no-referrer"
           onError={() => setHasError(true)}
           {...(imgDataAttr ? { [imgDataAttr]: 'true' } : {})}
-          className="h-full w-full object-cover will-change-transform"
+          className="h-full w-full object-cover"
         />
       ) : (
         <div
@@ -80,6 +93,7 @@ const CINEMA = HOBBIES[3];
 
 export function BeyondTheCodeSection() {
   const prefersReduced = useReducedMotion();
+  const { allowRichEffects, allowAmbientMotion } = usePerformanceProfile();
   const sectionRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLSpanElement>(null);
 
@@ -90,7 +104,7 @@ export function BeyondTheCodeSection() {
   const handleFootballPointerMove = (
     event: ReactPointerEvent<HTMLElement>
   ) => {
-    if (prefersReduced || event.pointerType !== 'mouse') return;
+    if (prefersReduced || !allowRichEffects || event.pointerType !== 'mouse') return;
     const rect = event.currentTarget.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const nx = (event.clientX - rect.left) / rect.width - 0.5;
@@ -576,6 +590,10 @@ export function BeyondTheCodeSection() {
                 <div data-football-mask className="relative overflow-hidden">
                   <HobbyImageStage
                     src={FOOTBALL.imageUrl}
+                    srcSet={FOOTBALL.imageSrcSet}
+                    sizes="(max-width: 1023px) 100vw, 650px"
+                    width={FOOTBALL.imageWidth}
+                    height={FOOTBALL.imageHeight}
                     alt={FOOTBALL.imageAlt}
                     fallbackTitle="01 — Football"
                     aspectClass="aspect-[16/10]"
@@ -706,6 +724,10 @@ export function BeyondTheCodeSection() {
                 <div data-guitar-vignette className="relative overflow-hidden">
                   <HobbyImageStage
                     src={GUITAR.imageUrl}
+                    srcSet={GUITAR.imageSrcSet}
+                    sizes="(max-width: 1023px) 100vw, 460px"
+                    width={GUITAR.imageWidth}
+                    height={GUITAR.imageHeight}
                     alt={GUITAR.imageAlt}
                     fallbackTitle="02 — Playing Guitar"
                     aspectClass="aspect-[4/3]"
@@ -737,7 +759,7 @@ export function BeyondTheCodeSection() {
                   )}
 
                   {/* Delicate Sparse Floating Musical-Note SVG Silhouettes */}
-                  {!prefersReduced && (
+                  {!prefersReduced && allowAmbientMotion && (
                     <div
                       aria-hidden="true"
                       className="pointer-events-none absolute right-5 bottom-4 flex gap-4 opacity-70"
@@ -941,6 +963,10 @@ export function BeyondTheCodeSection() {
                 <div data-cinema-curtain className="relative overflow-hidden">
                   <HobbyImageStage
                     src={CINEMA.imageUrl}
+                    srcSet={CINEMA.imageSrcSet}
+                    sizes="(max-width: 1023px) 100vw, 650px"
+                    width={CINEMA.imageWidth}
+                    height={CINEMA.imageHeight}
                     alt={CINEMA.imageAlt}
                     fallbackTitle="04 — Watching Movies"
                     aspectClass="aspect-[16/9]"
@@ -964,10 +990,10 @@ export function BeyondTheCodeSection() {
                     }}
                   />
 
-                  {/* Projector Flare Bloom on Hover */}
+                  {/* Projector Flare Bloom on Hover (pure smooth radial falloff, zero blur filter) */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute -top-12 -left-12 h-52 w-52 rounded-full bg-[radial-gradient(circle,rgba(232,209,188,0.22)_0%,transparent_70%)] opacity-55 blur-xl transition-opacity duration-500 group-hover:opacity-95"
+                    className="pointer-events-none absolute -top-16 -left-16 h-60 w-60 rounded-full bg-[radial-gradient(circle,rgba(232,209,188,0.2)_0%,rgba(232,209,188,0.06)_42%,transparent_72%)] opacity-55 transition-opacity duration-500 group-hover:opacity-95"
                   />
 
                   {/* Top Eyebrow & Chapter Numeral */}

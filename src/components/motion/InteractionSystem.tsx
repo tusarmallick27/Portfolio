@@ -13,6 +13,7 @@ import {
   useSpring,
 } from 'motion/react';
 import { MAGNETIC_SPRING } from '@/src/components/motion/MotionPrimitives';
+import { usePerformanceProfile } from '@/src/hooks/usePerformanceProfile';
 
 /**
  * Minimal fixed top scroll-progress line.
@@ -57,6 +58,7 @@ const TEXT_INPUT_SELECTOR =
  */
 export function CustomCursor() {
   const prefersReduced = useReducedMotion();
+  const { allowAmbientMotion, isTouch } = usePerformanceProfile();
   const [enabled, setEnabled] = useState(false);
   const [visible, setVisible] = useState(false);
   const [pressed, setPressed] = useState(false);
@@ -73,7 +75,7 @@ export function CustomCursor() {
   const ringY = useSpring(rawY, { stiffness: 185, damping: 24, mass: 0.52 });
 
   useEffect(() => {
-    if (typeof window === 'undefined' || prefersReduced) {
+    if (typeof window === 'undefined' || prefersReduced || !allowAmbientMotion || isTouch) {
       setEnabled(false);
       return;
     }
@@ -88,7 +90,7 @@ export function CustomCursor() {
     }
     mq.addListener(sync);
     return () => mq.removeListener(sync);
-  }, [prefersReduced]);
+  }, [prefersReduced, allowAmbientMotion, isTouch]);
 
   useEffect(() => {
     if (!enabled) return;
@@ -226,6 +228,8 @@ export function MagneticAnchor({
   strengthY = 5,
 }: MagneticAnchorProps) {
   const prefersReduced = useReducedMotion();
+  const { allowAmbientMotion, isTouch } = usePerformanceProfile();
+  const disableMagnet = Boolean(prefersReduced) || !allowAmbientMotion || isTouch;
   const ref = useRef<HTMLAnchorElement>(null);
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
@@ -233,7 +237,7 @@ export function MagneticAnchor({
   const sy = useSpring(my, MAGNETIC_SPRING);
 
   const handleMove = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (prefersReduced || !ref.current) return;
+    if (disableMagnet || !ref.current) return;
     if (
       typeof window !== 'undefined' &&
       window.matchMedia('(pointer: coarse)').matches
@@ -262,7 +266,7 @@ export function MagneticAnchor({
       onClick={onClick}
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
-      style={prefersReduced ? undefined : { x: sx, y: sy }}
+      style={disableMagnet ? undefined : { x: sx, y: sy }}
       whileTap={prefersReduced ? undefined : { scale: 0.98 }}
       className={className}
     >
@@ -295,6 +299,8 @@ export function MagneticButton({
   strengthY = 4,
 }: MagneticButtonProps) {
   const prefersReduced = useReducedMotion();
+  const { allowAmbientMotion, isTouch } = usePerformanceProfile();
+  const disableMagnet = Boolean(prefersReduced) || !allowAmbientMotion || isTouch;
   const ref = useRef<HTMLButtonElement>(null);
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
@@ -302,7 +308,7 @@ export function MagneticButton({
   const sy = useSpring(my, MAGNETIC_SPRING);
 
   const handleMove = (event: MouseEvent<HTMLButtonElement>) => {
-    if (prefersReduced || !ref.current) return;
+    if (disableMagnet || !ref.current) return;
     if (
       typeof window !== 'undefined' &&
       window.matchMedia('(pointer: coarse)').matches
@@ -329,7 +335,7 @@ export function MagneticButton({
       aria-label={ariaLabel}
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
-      style={prefersReduced ? undefined : { x: sx, y: sy }}
+      style={disableMagnet ? undefined : { x: sx, y: sy }}
       whileTap={prefersReduced ? undefined : { scale: 0.98 }}
       className={className}
     >

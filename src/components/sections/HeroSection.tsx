@@ -9,12 +9,14 @@ import {
   useSpring,
   useTransform,
 } from 'motion/react';
-import portraitCutout from '@/src/assets/images/tusar_hero_cutout.png';
+import portraitCutout from '@/src/assets/images/tusar_hero_cutout.webp';
+import portraitCutoutSm from '@/src/assets/images/tusar_hero_cutout_sm.webp';
 import { TusarMonogram } from '@/src/components/decor/EditorialMarks';
 import { MagneticAnchor } from '@/src/components/motion/InteractionSystem';
 import { EDITORIAL_EASE } from '@/src/components/motion/MotionPrimitives';
 import { ensureScrollTrigger } from '@/src/components/motion/ScrollChoreography';
 import { PROFILE } from '@/src/data/profile';
+import { usePerformanceProfile } from '@/src/hooks/usePerformanceProfile';
 
 const FIRST_NAME_CHARS = 'TUSAR'.split('');
 const LAST_NAME_CHARS = 'MALLICK'.split('');
@@ -33,6 +35,8 @@ export function HeroSection({ ready = true }: { ready?: boolean }) {
   const heroRef = useRef<HTMLElement>(null);
   const grainFilterId = useId().replace(/:/g, '');
   const prefersReducedMotion = useReducedMotion();
+  const { allowAmbientMotion, allowRichEffects } = usePerformanceProfile();
+  const disableContinuous = Boolean(prefersReducedMotion) || !allowAmbientMotion;
 
   // Dynamic rotating statement line (paused automatically under reduced motion)
   useEffect(() => {
@@ -106,7 +110,7 @@ export function HeroSection({ ready = true }: { ready?: boolean }) {
   const glowShiftY = useTransform(springY, [-0.5, 0.5], [16, -16]);
 
   const handlePointerMove = (event: MouseEvent<HTMLElement>) => {
-    if (prefersReducedMotion || !heroRef.current) return;
+    if (prefersReducedMotion || !allowRichEffects || !heroRef.current) return;
     if (typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches) {
       return;
     }
@@ -157,9 +161,13 @@ export function HeroSection({ ready = true }: { ready?: boolean }) {
         {/* Muted forest green & warm champagne ambient studio illumination */}
         <div data-hero-scroll-glow className="absolute inset-0">
           <motion.div
-            style={prefersReducedMotion ? undefined : { x: glowShiftX, y: glowShiftY }}
+            style={
+              prefersReducedMotion || !allowRichEffects
+                ? undefined
+                : { x: glowShiftX, y: glowShiftY }
+            }
             animate={
-              prefersReducedMotion
+              disableContinuous
                 ? undefined
                 : { opacity: [0.85, 1, 0.85], scale: [1, 1.045, 1] }
             }
@@ -201,26 +209,28 @@ export function HeroSection({ ready = true }: { ready?: boolean }) {
           />
         </svg>
 
-        {/* Procedural subtle analog film grain texture */}
-        <svg
-          className="absolute inset-0 h-full w-full opacity-[0.04] mix-blend-multiply dark:opacity-[0.055] dark:mix-blend-soft-light"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <filter id={`hero-grain-${grainFilterId}`}>
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.78"
-              numOctaves="3"
-              stitchTiles="stitch"
+        {/* Procedural subtle analog film grain texture (desktop high/balanced tiers only) */}
+        {allowAmbientMotion && (
+          <svg
+            className="hidden h-full w-full opacity-[0.04] mix-blend-multiply sm:absolute sm:inset-0 sm:block dark:opacity-[0.055] dark:mix-blend-soft-light"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <filter id={`hero-grain-${grainFilterId}`}>
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.78"
+                numOctaves="2"
+                stitchTiles="stitch"
+              />
+              <feColorMatrix type="saturate" values="0" />
+            </filter>
+            <rect
+              width="100%"
+              height="100%"
+              filter={`url(#hero-grain-${grainFilterId})`}
             />
-            <feColorMatrix type="saturate" values="0" />
-          </filter>
-          <rect
-            width="100%"
-            height="100%"
-            filter={`url(#hero-grain-${grainFilterId})`}
-          />
-        </svg>
+          </svg>
+        )}
 
         {/* Bottom seamless transition dissolve into the existing canvas */}
         <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-transparent to-[#F6EFE9] dark:to-[#080505]" />
@@ -384,11 +394,9 @@ export function HeroSection({ ready = true }: { ready?: boolean }) {
               }}
               style={prefersReducedMotion ? undefined : { perspective: 1200 }}
             >
-              {/* Subtle floating vertical breath */}
+              {/* Subtle floating vertical breath (skipped in low-power mode) */}
               <motion.div
-                animate={
-                  prefersReducedMotion ? undefined : { y: [0, -7, 0] }
-                }
+                animate={disableContinuous ? undefined : { y: [0, -7, 0] }}
                 transition={{
                   duration: 7.5,
                   repeat: Infinity,
@@ -398,7 +406,7 @@ export function HeroSection({ ready = true }: { ready?: boolean }) {
                 {/* Cursor-responsive ultra-subtle 3D parallax */}
                 <motion.div
                   style={
-                    prefersReducedMotion
+                    prefersReducedMotion || !allowRichEffects
                       ? undefined
                       : {
                           x: portraitShiftX,
@@ -419,10 +427,15 @@ export function HeroSection({ ready = true }: { ready?: boolean }) {
                   {!portraitFailed ? (
                     <img
                       src={portraitCutout}
+                      srcSet={`${portraitCutoutSm} 520w, ${portraitCutout} 896w`}
+                      sizes="(max-width: 639px) 245px, (max-width: 767px) 305px, (max-width: 1023px) 345px, (max-width: 1279px) 375px, 415px"
+                      width={896}
+                      height={1055}
                       alt={`${PROFILE.name} — editorial studio portrait`}
                       referrerPolicy="no-referrer"
+                      loading="eager"
                       fetchPriority="high"
-                      decoding="async"
+                      decoding="sync"
                       onError={() => setPortraitFailed(true)}
                       className="hero-cutout-bottom-fade block h-auto w-full select-none drop-shadow-[0_18px_36px_rgba(14,17,16,0.25)] dark:drop-shadow-[0_22px_46px_rgba(0,0,0,0.75)]"
                     />

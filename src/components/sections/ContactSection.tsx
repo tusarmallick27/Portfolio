@@ -33,9 +33,12 @@ import {
   MagneticButton,
 } from '@/src/components/motion/InteractionSystem';
 import { PROFILE } from '@/src/data/profile';
+import { usePerformanceProfile } from '@/src/hooks/usePerformanceProfile';
 
 export function ContactSection() {
   const reducedMotion = useReducedMotion();
+  const { allowAmbientMotion } = usePerformanceProfile();
+  const disableContinuous = Boolean(reducedMotion) || !allowAmbientMotion;
   const sectionRef = useRef<HTMLElement>(null);
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'error'>('idle');
   const copyTimerRef = useRef<number | null>(null);
@@ -139,8 +142,8 @@ export function ContactSection() {
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_70%_58%_at_18%_12%,rgba(46,93,73,0.1)_0%,transparent_68%),radial-gradient(ellipse_55%_48%_at_86%_82%,rgba(200,170,126,0.14)_0%,transparent_72%)] dark:bg-[radial-gradient(ellipse_72%_60%_at_16%_14%,rgba(49,92,73,0.28)_0%,transparent_66%),radial-gradient(ellipse_58%_52%_at_86%_78%,rgba(232,213,183,0.1)_0%,transparent_70%)]"
       />
 
-      {/* Slow-moving abstract ambient gradient orb */}
-      {!reducedMotion && (
+      {/* Slow-moving abstract ambient gradient orb (skipped on low-power tier) */}
+      {!disableContinuous && (
         <motion.div
           aria-hidden="true"
           animate={{
@@ -149,7 +152,7 @@ export function ContactSection() {
             scale: [1, 1.08, 1],
           }}
           transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
-          className="pointer-events-none absolute top-1/2 left-1/2 h-[540px] w-[540px] -translate-x-1/2 -translate-y-1/2 rounded-full will-change-transform bg-[radial-gradient(circle,rgba(56,105,83,0.12)_0%,rgba(232,213,183,0.05)_36%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(78,136,110,0.18)_0%,rgba(232,213,183,0.06)_36%,transparent_70%)]"
+          className="pointer-events-none absolute top-1/2 left-1/2 h-[540px] w-[540px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(circle,rgba(56,105,83,0.12)_0%,rgba(232,213,183,0.05)_36%,transparent_70%)] dark:bg-[radial-gradient(circle,rgba(78,136,110,0.18)_0%,rgba(232,213,183,0.06)_36%,transparent_70%)]"
         />
       )}
 
@@ -430,7 +433,7 @@ export function ContactSection() {
               viewBox="0 0 420 260"
               fill="none"
               animate={
-                reducedMotion
+                disableContinuous
                   ? undefined
                   : { rotate: [0, 360] }
               }

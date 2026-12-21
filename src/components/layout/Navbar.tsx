@@ -59,13 +59,35 @@ export function Navbar({ ready = true, onLogoSecret }: NavbarProps) {
 
   useEffect(() => {
     if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
         setMobileOpen(false);
       }
     };
+    const mq = window.matchMedia('(min-width: 768px)');
+    const handleViewportChange = () => {
+      if (mq.matches) setMobileOpen(false);
+    };
+
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    if (mq.addEventListener) {
+      mq.addEventListener('change', handleViewportChange);
+    } else {
+      mq.addListener(handleViewportChange);
+    }
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+      if (mq.removeEventListener) {
+        mq.removeEventListener('change', handleViewportChange);
+      } else {
+        mq.removeListener(handleViewportChange);
+      }
+    };
   }, [mobileOpen]);
 
   const handleNavClick = (href: string) => {
